@@ -1,0 +1,5 @@
+# The real links and keys stay out of the public repo.
+private/
+.claude/
+.DS_Store
+node_modules/
