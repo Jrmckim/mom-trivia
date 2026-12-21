@@ -1,7 +1,7 @@
 // A player's phone: join once, then answer whatever the TV is showing.
 
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js';
-import { useGame, useNow, Zari, RankPicker, Notice, SHAPES, LETTERS } from './ui.js';
+import { useGame, useNow, Edge, RankPicker, Notice, SHAPES, LETTERS } from './ui.js';
 import { rankPlayers, readLS, writeLS, uid, ordinal } from './util.js';
 import { fmtFor } from './questions.js';
 
@@ -87,7 +87,7 @@ export function Player({ store, code, seat }) {
 
   return html`
     <div class="phone">
-      <${Zari} />
+      <${Edge} />
       <header class="phone-head">
         <span class="phone-me">${me.emoji} ${me.name}</span>
         <span class="phone-score">${(row?.score || 0).toLocaleString()}</span>
@@ -134,7 +134,7 @@ function Join({ game, onJoin }) {
   };
   return html`
     <div class="phone">
-      <${Zari} />
+      <${Edge} />
       <form class="join" onSubmit=${go}>
         <h1 class="wordmark">${game.title}</h1>
         <label class="field">

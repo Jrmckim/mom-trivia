@@ -1,7 +1,7 @@
 // The TV. This screen runs the game: it starts questions, closes them, scores them and moves on.
 
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js';
-import { useGame, useNow, QR, Zari, Chip, Confetti, Notice, SHAPES, LETTERS } from './ui.js';
+import { useGame, useNow, QR, Edge, Chip, Confetti, Notice, SHAPES, LETTERS } from './ui.js';
 import { playable, publicQuestion, scoreQuestion, shortList, needsPrep, prepValid, fmtFor, TYPE_LABEL } from './questions.js';
 import { rankPlayers, plural, clamp } from './util.js';
 
@@ -202,14 +202,14 @@ export function Host({ store, code, hostKey, joinUrl }) {
 
   return html`
     <div class=${'tv phase-' + state.phase}>
-      <${Zari} />
+      <${Edge} />
       ${state.phase === 'lobby' && html`<${Lobby} ...${view} needs=${needs.length} prepDone=${prepDone} momReady=${momReady} onKick=${(pid) => store.kick(code, hostKey, pid)} />`}
       ${state.phase === 'question' && html`<${Question} ...${view} answered=${answeredNow} />`}
       ${state.phase === 'judging' && html`<${Judging} ...${view} onPick=${judge} />`}
       ${state.phase === 'reveal' && html`<${Reveal} ...${view} />`}
       ${state.phase === 'scores' && html`<${Scores} ...${view} />`}
       ${state.phase === 'final' && html`<${Final} ...${view} />`}
-      <${Zari} flip />
+      <${Edge} flip />
       <div class="tv-controls">
         ${primary && html`<button class="btn tv-primary" onClick=${primary.run}>${primary.label}</button>`}
         <button class="btn-ghost" onClick=${() => setMenu(!menu)} aria-expanded=${menu}>Options</button>

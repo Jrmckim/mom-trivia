@@ -1,7 +1,7 @@
 // Mom's phone. First she seals her answers, then she invites the family, then she judges.
 
 import { html, useState, useEffect } from '../vendor/preact-htm.js';
-import { useGame, Zari, QR, RankPicker, Notice, LETTERS } from './ui.js';
+import { useGame, Edge, QR, RankPicker, Notice, LETTERS } from './ui.js';
 import { needsPrep, prepValid, truthText, normOpt, playable } from './questions.js';
 
 export function Mom({ store, code, momKey, joinUrl }) {
@@ -99,7 +99,7 @@ export function Mom({ store, code, momKey, joinUrl }) {
 
   return html`
     <div class="mom">
-      <${Zari} />
+      <${Edge} />
       <main class="mom-main">${body}</main>
     </div>
   `;
