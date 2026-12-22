@@ -519,6 +519,16 @@ function Judge({ store, code, momKey, state, questions, prep, game, players, con
   }
   // The answer is up on the TV. Nothing moves until Santhi says so.
   const last = state.qi >= state.total - 1;
+  if (state.reveal?.secret) {
+    return html`
+      <section class="mom-card">
+        <h1>Look at the TV</h1>
+        <p>This one is for you.</p>
+        <p class="mom-hint">Take your time. Tap when you are ready to see the scores.</p>
+        <${GoButton} label=${last ? 'Show the final scores' : 'Next question'} control=${control} />
+      </section>
+    `;
+  }
   const won = state.reveal?.answers?.find((a) => a.k === state.reveal.pick);
   return html`
     <section class="mom-card">

@@ -41,10 +41,10 @@ const SAMPLE = {
   // How Santhi ranks the players when a ranking round comes up, by name.
   rankings: {
     race: ['Dad', 'Priya', 'Uncle Ravi', 'Grandma', 'Meena', 'Arjun'],
-    wild: ['Arjun', 'Uncle Ravi', 'Dad', 'Priya', 'Meena', 'Grandma'],
+    friend: ['Arjun', 'Uncle Ravi', 'Dad', 'Priya', 'Meena', 'Grandma'],
   },
   // Where each player thinks Santhi will rank them.
-  spots: { race: [1, 1, 2, 4, 5, 2], wild: [2, 1, 1, 6, 4, 3] },
+  spots: { race: [1, 1, 2, 4, 5, 2], friend: [2, 1, 1, 6, 4, 3] },
   written: {
     shabu: ['Did someone say cheese?', 'I will come down when the vacuum is gone.', 'This is my step now. Pay the toll.', 'I heard the fridge open.', 'Nobody move. I dropped a treat.', 'I am the manager of these stairs.'],
     arrested: [
@@ -62,6 +62,14 @@ const SAMPLE = {
       'Everyone calls their mother once a day.',
       'Nobody leaves the house without a jacket.',
       'Guests must take leftovers home.',
+    ],
+    surprise: [
+      'She remembers every little thing you tell her.',
+      'Her laugh. You can hear it from the driveway.',
+      'She never lets anyone leave hungry.',
+      'She shows up, every single time.',
+      'She makes every house feel like home.',
+      'She stops for every dog, and they all love her back.',
     ],
   },
   // Whose written answer Santhi picks, as a position in `players`.
@@ -129,9 +137,9 @@ function describe() {
   const n = st.q ? `Question ${st.qi + 1} of ${st.total}` : '';
   const text = {
     lobby: 'Everyone has joined and Santhi has finished her answers. She starts the game from her phone.',
-    question: Date.now() < st.startsAt ? `${n} is coming up.` : st.q?.self ? `${n}. Santhi ranks everyone on her phone while they each guess their own spot.` : `${n}. Everyone is answering.`,
+    question: st.q?.secret ? `${n}. The surprise: the TV and Santhi's phone show a fake question. Everyone else is told to write their favourite thing about her.` : Date.now() < st.startsAt ? `${n} is coming up.` : st.q?.self ? `${n}. Santhi ranks everyone on her phone while they each guess their own spot.` : `${n}. Everyone is answering.`,
     judging: st.q?.self ? `${n}. Everyone has guessed. The TV waits for Santhi to finish her ranking.` : `${n}. The answers pop up one at a time, then Santhi picks on her phone.`,
-    reveal: `${n}. The answer is on the TV. It stays there until Santhi taps her button.`,
+    reveal: st.reveal?.secret ? `${n}. The TV tells Santhi the question was fake, then shows what everyone wrote about her. Nobody scores.` : `${n}. The answer is on the TV. It stays there until Santhi taps her button.`,
     final: 'The final scores, shown for the first time.',
   }[st.phase];
   $('status').textContent = text || '';
@@ -197,6 +205,12 @@ async function type(el, text) {
 // A phone that is on screen: tap its real buttons.
 async function tapPhone(frame, q, i) {
   const doc = frame.contentDocument;
+  // The surprise round opens with a stop screen. Tap through it first.
+  const gate = doc?.querySelector('.hush .btn');
+  if (gate) {
+    gate.click();
+    await wait(900);
+  }
   const form = doc?.querySelector('.answer');
   if (!form) return false;
   const v = valueFor(q, i);

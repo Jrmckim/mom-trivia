@@ -10,6 +10,8 @@
 //                                                                  each player guesses their own place in her order
 //   { id, type: 'number', prompt, unit, format }                   Santhi gives a number, closest wins
 //   { id, type: 'short',  prompt, image }                          everyone writes an answer, Santhi picks her favourite live
+//   { id, type: 'short',  prompt, secret: true, secretPrompt }     a surprise for Santhi: `prompt` is a decoy for the TV and
+//                                                                  her phone, the players answer `secretPrompt`, nobody scores
 // An option is a string or { text, image }. Optional on any question: time (seconds),
 // prepPrompt (how the question is worded to Santhi), prepHint.
 
@@ -148,6 +150,11 @@ export function publicQuestion(q, prep, seed, players = []) {
     if (q.format) pub.format = q.format;
   }
   if (q.type === 'short') pub.max = q.max || 90;
+  if (q.type === 'short' && q.secret) {
+    // Only the players' phones show this. The TV and Santhi's phone show `prompt`, the decoy.
+    pub.secret = true;
+    pub.secretPrompt = q.secretPrompt || '';
+  }
   return pub;
 }
 
@@ -157,6 +164,14 @@ const CARD_STEP = 2400;
 export function cardsShown(state, now) {
   const n = (state.shortAnswers || []).length;
   return state.judgingAt ? clamp(Math.floor((now - state.judgingAt - CARD_FIRST) / CARD_STEP) + 1, 0, n) : n;
+}
+
+// In the surprise round the TV first says the question was fake, then the answers go up one by one.
+const SECRET_FIRST = 4500;
+const SECRET_STEP = 3200;
+export function secretShown(state, now) {
+  const n = (state.reveal?.answers || []).length;
+  return state.revealAt ? clamp(Math.floor((now - state.revealAt - SECRET_FIRST) / SECRET_STEP) + 1, 0, n) : n;
 }
 
 // Short answers in a stable anonymous order. `k` is what Santhi picks.
@@ -249,6 +264,11 @@ export function scoreQuestion({ q, pub, prep, answers, players, startsAt, endsAt
 
   if (q.type === 'short') {
     const list = shortList(mine, startsAt);
+    if (q.secret) {
+      // The surprise round: everything they wrote is shown with their names, and nobody scores.
+      players.forEach((p) => (results[p.id] = { points: 0, ok: true, tag: 'For Santhi' }));
+      return { reveal: { secret: true, winner: null, pick: null, answers: list }, results, pub };
+    }
     const won = list.find((a) => a.k === pick);
     list.forEach((a) => (results[a.pid] = { points: 0, ok: false, tag: 'Not this time' }));
     if (won) results[won.pid] = { points: 1000, ok: true, tag: "Santhi's pick" };

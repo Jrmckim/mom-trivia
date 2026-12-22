@@ -53,7 +53,14 @@ export function Player({ store, code, seat }) {
   if (state.phase === 'lobby') {
     body = html`<${Wait} title=${`You're in, ${me.name}`}>Watch the TV. Santhi starts the game when everyone has joined.<//>`;
   } else if (state.phase === 'question') {
-    if (now < state.startsAt) {
+    const hush = state.q.secret;
+    if (hush && mine && !mine.late) {
+      body = html`<${Wait} title="Sent">Do not spill the beans. Pretend you answered “${state.q.prompt}”<//>`;
+    } else if (hush && !mine && now <= state.endsAt) {
+      // The surprise round. The warning goes up the moment the fake question appears on the TV,
+      // before anyone has had time to read it and start typing.
+      body = html`<${Answer} key=${key} q=${state.q} me=${me} left=${Math.ceil((state.endsAt - Math.max(now, state.startsAt)) / 1000)} onSubmit=${submit} />`;
+    } else if (now < state.startsAt) {
       const left = Math.ceil((state.startsAt - now) / 1000);
       body = left > 5 ? html`<${Wait} title="Look at the TV">Question ${state.qi + 1} of ${state.total}<//>` : html`<${Wait} title="Get ready" big=${left}>Question ${state.qi + 1} of ${state.total}<//>`;
     } else if (mine?.late) {
@@ -69,6 +76,8 @@ export function Player({ store, code, seat }) {
     body = state.q.self
       ? html`<${Wait} title="Santhi is still deciding">${mine?.value ? describe(state.q, mine.value) + '.' : 'Look at the TV.'}<//>`
       : html`<${Wait} title="Santhi is choosing">${mine?.value ? `You wrote: “${mine.value}”` : 'Look at the TV.'}<//>`;
+  } else if (state.phase === 'reveal' && state.reveal?.secret) {
+    body = html`<${Wait} title="Look at the TV">No points this round. That one was for Santhi.<//>`;
   } else if (state.phase === 'reveal') {
     // Right or wrong only. The scores stay hidden until the end of the game.
     body = html`
@@ -204,6 +213,11 @@ function Join({ game, players, onJoin }) {
 
 function Answer({ q, me, left, onSubmit }) {
   const [value, setValue] = useState(q.type === 'rank' && !q.self ? [] : '');
+  // In the surprise round nobody gets to the typing box without tapping through the warning.
+  const [warned, setWarned] = useState(false);
+  useEffect(() => {
+    if (q.secret) navigator.vibrate?.([200, 100, 200]);
+  }, []);
   const ranked = q.type === 'rank' && q.self && q.items.some((it) => it.k === me.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -221,10 +235,23 @@ function Answer({ q, me, left, onSubmit }) {
   const num = Number(String(value).replace(/,/g, ''));
   const numOk = q.type === 'number' && String(value).trim() !== '' && Number.isFinite(num);
 
+  if (q.secret && !warned) {
+    return html`
+      <section class="hush" role="alertdialog" aria-labelledby="hush-title">
+        <p class="hush-stop">Stop</p>
+        <h1 id="hush-title">Do not answer the question on the TV</h1>
+        <p>It is fake. Santhi does not know. Do not say anything, and keep a straight face.</p>
+        <p>Your real question is on the next screen.</p>
+        <button type="button" class="btn" onClick=${() => setWarned(true)}>Show me the real question</button>
+      </section>
+    `;
+  }
+
   return html`
-    <section class="answer">
+    <section class=${'answer' + (q.secret ? ' is-hush' : '')}>
       <p class="answer-left">${left}s</p>
-      <h1 class="answer-prompt">${q.prompt}</h1>
+      ${q.secret && html`<p class="hush-pin">The question on the TV is fake. Do not say anything.</p>`}
+      <h1 class="answer-prompt">${q.secret ? q.secretPrompt : q.prompt}</h1>
       ${q.image && html`<img class="answer-pic" src=${q.image} alt="" />`}
       ${q.type === 'mc' &&
       html`

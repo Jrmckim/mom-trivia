@@ -32,6 +32,9 @@ Edit [content/questions.js](content/questions.js). Each question has a type:
 - `number` closest guess wins.
 - `short` everyone writes an answer, the answers pop up on the TV one at a time, all the same size, then Mom picks
   her favourite on her phone. Only then does the TV show who wrote each one. Add `image` to show a photo with the prompt.
+  With `secret: true` it is a surprise for Mom: the TV and her phone show `prompt`, a decoy, while every
+  player's phone opens with a stop screen and then asks `secretPrompt`. The reveal shows what they all
+  wrote, with names, and nobody scores.
 
 An `mc` question with `prep: 'lie'` is two truths and a lie: Mom types all three and the family spots the lie.
 

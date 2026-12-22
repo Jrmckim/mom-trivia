@@ -3,7 +3,7 @@
 
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import { useGame, useNow, QR, Edge, Chip, Avatar, Who, Confetti, Notice, SHAPES, LETTERS } from './ui.js';
-import { playable, publicQuestion, scoreQuestion, shortList, needsPrep, prepValid, fmtFor, TYPE_LABEL, cardsShown, liveOrder, stateKeyOf, finalShown } from './questions.js';
+import { playable, publicQuestion, scoreQuestion, shortList, needsPrep, prepValid, fmtFor, TYPE_LABEL, cardsShown, secretShown, liveOrder, stateKeyOf, finalShown } from './questions.js';
 import { rankPlayers, plural, clamp, ordinal } from './util.js';
 
 const INTRO_MS = 4000; // time to read the question before answering opens
@@ -104,7 +104,8 @@ export function Host({ store, code, hostKey, joinUrl }) {
     const scores = { ...(state.scores || {}) };
     Object.entries(results).forEach(([pid, r]) => (scores[pid] = (scores[pid] || 0) + r.points));
     const { judgingAt, ...rest } = state;
-    await store.setState(code, hostKey, { ...rest, phase: 'reveal', reveal, results, scores });
+    // The surprise round times its reveal from this moment: first the twist, then the answers.
+    await store.setState(code, hostKey, { ...rest, phase: 'reveal', reveal, results, scores, ...(reveal.secret ? { revealAt: store.now() } : {}) });
   };
 
   const lock = () =>
@@ -112,6 +113,8 @@ export function Host({ store, code, hostKey, joinUrl }) {
       const all = await store.answers(code, hostKey);
       setAnswers(all);
       const { state } = live.current;
+      // The surprise round has no favourite to pick: straight to the reveal.
+      if (state.q.secret) return reveal(all, null);
       if (state.q.type === 'short') {
         const list = shortList(all.filter((a) => a.qid === state.q.id && a.pid !== 'mom'), state.startsAt);
         if (list.length) {
@@ -447,9 +450,26 @@ function RoundList({ state, players }) {
   `;
 }
 
-function Reveal({ state, players, byId }) {
+function Reveal({ state, players, byId, now }) {
   const q = state.q;
   const rv = state.reveal || {};
+  if (rv.secret) {
+    // The surprise: the question on the TV was a decoy, and these are for Santhi.
+    const list = rv.answers || [];
+    const shown = secretShown(state, now);
+    return html`
+      <main class="reveal judging is-surprise">
+        <header class="q-head">
+          <p class="q-meta">Question ${state.qi + 1} of ${state.total}<span class="q-type">Surprise</span></p>
+          <h1 class="q-prompt">That question was fake. We asked everyone for their favourite thing about Santhi.</h1>
+        </header>
+        ${list.length
+          ? html`<${Cards} list=${list} shown=${shown} q=${q} byId=${byId} known />`
+          : html`<div class="judging-wait"><p class="judging-big">We love you, Santhi</p></div>`}
+        <p class="judging-note">${shown < list.length ? '' : 'No points for this one. It was never a real question.'}</p>
+      </main>
+    `;
+  }
   if (q.type === 'short') {
     const list = rv.answers || [];
     return html`
@@ -465,7 +485,7 @@ function Reveal({ state, players, byId }) {
   const photos = q.type === 'mc' && q.options.some((o) => o.image);
   const wide = photos || q.self;
   return html`
-    <main class=${'reveal' + (photos ? ' has-photos' : '')}>
+    <main class=${'reveal' + (photos ? ' has-photos' : '') + (q.self ? ' is-ranked' : '')}>
       <${QHead} state=${state} />
       <div class=${'reveal-cols' + (wide ? ' is-wide' : '')}>
         <section class="reveal-answer">

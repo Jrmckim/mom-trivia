@@ -2441,3 +2441,81 @@ html[data-role='host'] body {
 .faces .btn-quiet {
   margin-top: 0.7rem;
 }
+
+/* the surprise round: a stop screen on every player's phone before they can type */
+.hush {
+  display: grid;
+  gap: 0.9rem;
+  align-content: center;
+  margin: auto 0;
+  padding: 1.4rem 1.2rem 1.6rem;
+  border: 4px solid var(--pencil);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 6px 6px 0 var(--pencil);
+  text-align: center;
+}
+
+.hush .hush-stop {
+  justify-self: center;
+  padding: 0.05em 0.6em;
+  border-radius: 4px;
+  background: var(--pencil);
+  color: var(--card);
+  font-family: var(--display);
+  font-size: 2.6rem;
+  line-height: 1.15;
+  transform: rotate(-2deg);
+}
+
+.hush h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 2.3rem;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.hush p {
+  font-size: 1.1rem;
+  text-wrap: balance;
+}
+
+.hush .btn {
+  margin-top: 0.4rem;
+}
+
+.hush-pin {
+  padding: 0.55em 0.8em;
+  border: 2px solid var(--pencil);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--pencil);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hush {
+    animation: hush-in 0.35s ease-out both;
+  }
+}
+
+@keyframes hush-in {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}
+
+/* the surprise reveal on the TV */
+.is-surprise .q-prompt {
+  color: var(--pen);
+}
+
+/* the ranking reveal needs the height for the list, so its heading is smaller and runs wider */
+.reveal.is-ranked .q-prompt {
+  max-width: none;
+  font-size: 2em;
+  line-height: 1.05;
+}

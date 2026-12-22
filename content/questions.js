@@ -24,7 +24,7 @@ const realOrFake = (id, round, options, answer) => ({
 // Santhi ranks the people playing, live, on her phone. Meanwhile each player guesses their own spot
 // in her order. When she is done the TV shows her order, with a sticker beside each spot for
 // everyone who guessed it. "prepPrompt" and "prepHint" are how it is worded on her phone.
-const whereAmI = (id, prompt, prepPrompt, prepHint) => ({ id, type: 'rank', items: 'players', prompt, prepPrompt, prepHint, top: 'First pick', bottom: 'Last pick' });
+const whereAmI = (id, prompt, prepPrompt, prepHint, top = 'First pick', bottom = 'Last pick') => ({ id, type: 'rank', items: 'players', prompt, prepPrompt, prepHint, top, bottom });
 
 export const questions = [
   realOrFake('photo-1', 1, ['w9b', 'k4t'], 1),
@@ -92,10 +92,12 @@ export const questions = [
     prepHint: 'The family has to spot the lie, so surprising truths and a believable lie work best.',
   },
   whereAmI(
-    'wild',
-    'Santhi is stuck in the wilderness and can have one of you with her. Where are you on her list?',
-    'You are stuck in the wilderness and you can have one of us with you. Who do you pick?',
-    'Rank everyone from the person you most want out there with you to the last. They are each guessing where you will put them.'
+    'friend',
+    'Santhi is on a game show, answering a question for $1 million on an unknown subject. She can phone a friend. Where are you on her list?',
+    'You are on a game show, answering a question for $1 million on an unknown subject. You can phone a friend. Who do you call?',
+    'Rank everyone from the first person you would call to the last. They are each guessing where you will put them.',
+    'First call',
+    'Last call'
   ),
   {
     id: 'free-trip',
@@ -106,10 +108,22 @@ export const questions = [
     prepHint: 'Then add three fakes the family might fall for.',
   },
   realOrFake('photo-3', 3, ['q3n', 'd5x'], 1),
-  // Any questions Santhi writes herself are played here, just before the last one.
   {
     id: 'first-law',
     type: 'short',
     prompt: 'Santhi is put in charge of the country. What is her first law?',
+  },
+  // Any questions Santhi writes herself are played here, just before the last one.
+  // The last round is a surprise for Santhi. The TV and her phone show `prompt`, an ordinary-looking
+  // question. Everyone else's phone tells them it is fake and asks `secretPrompt` instead. The
+  // reveal shows what they all wrote, with names, and nobody scores.
+  {
+    id: 'surprise',
+    type: 'short',
+    secret: true,
+    time: 90,
+    max: 140,
+    prompt: 'Santhi gets her own reality TV show. What is it called?',
+    secretPrompt: 'Write down your favourite thing about Santhi.',
   },
 ];
