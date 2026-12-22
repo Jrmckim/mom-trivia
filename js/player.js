@@ -16,9 +16,24 @@ export function Player({ store, code, seat }) {
   const rejoining = useRef(0);
   if (me?.photo) rememberPhoto(me.emoji, me.photo);
 
+  // Removed from the TV: forget this player, so the phone goes back to the join screen instead of
+  // slipping straight back in.
+  const removed = !!me && (state.removed || []).includes(me.id);
+  useEffect(() => {
+    if (!removed) return;
+    try {
+      localStorage.removeItem(`mt:me:${slot}`);
+      localStorage.removeItem(`mt:sent:${slot}`);
+    } catch {
+      /* private browsing: nothing was saved anyway */
+    }
+    setMe(null);
+    setSent({});
+  }, [removed]);
+
   // If the game was reset, slip back in under the same name.
   useEffect(() => {
-    if (!me || !loaded || !game) return;
+    if (!me || !loaded || !game || removed) return;
     if (players.some((p) => p.id === me.id)) return;
     if (Date.now() - rejoining.current < 4000) return;
     rejoining.current = Date.now();

@@ -145,6 +145,14 @@ export function Host({ store, code, hostKey, joinUrl }) {
       }
     });
 
+  // Removing a player also notes their id in the lobby state. Their phone reads that and goes back
+  // to the join screen; without it the phone would rejoin by itself, as it does after a reset.
+  const kick = async (pid) => {
+    const { state } = live.current;
+    if (state.phase === 'lobby') await store.setState(code, hostKey, { ...state, removed: [...(state.removed || []), pid].slice(-40) });
+    await store.kick(code, hostKey, pid);
+  };
+
   const reset = async (wipePrep) => {
     const msg = wipePrep
       ? "Reset everything? This clears the players, the scores AND Santhi's answers."
@@ -224,7 +232,7 @@ export function Host({ store, code, hostKey, joinUrl }) {
   return html`
     <div class=${'tv phase-' + state.phase}>
       <${Edge} />
-      ${state.phase === 'lobby' && html`<${Lobby} ...${view} needs=${needs.length} prepDone=${prepDone} momReady=${momReady} onKick=${(pid) => store.kick(code, hostKey, pid)} />`}
+      ${state.phase === 'lobby' && html`<${Lobby} ...${view} needs=${needs.length} prepDone=${prepDone} momReady=${momReady} onKick=${kick} />`}
       ${state.phase === 'question' && html`<${Question} ...${view} answered=${answeredNow} />`}
       ${state.phase === 'judging' && html`<${Judging} ...${view} />`}
       ${state.phase === 'reveal' && html`<${Reveal} ...${view} />`}

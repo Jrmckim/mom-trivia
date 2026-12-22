@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Letter for Santhi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css?v=25" />
+    <style>
+      /* A letter on one sheet of US Letter paper, laid out in the three panels it folds into for an
+         envelope: the greeting shows first, the code to scan is in the middle, the sign-off is last. */
+      html { background: #d8d0bf; }
+      body { background: none; display: grid; justify-items: center; gap: 1.2rem; padding: 2rem 1rem 3rem; }
+
+      .sheet {
+        position: relative;
+        width: 8.5in;
+        height: 11in;
+        display: grid;
+        grid-template-rows: repeat(3, calc(11in / 3));
+        overflow: hidden;
+        background: var(--card);
+        color: var(--ink);
+        box-shadow: 0 10px 40px rgb(0 0 0 / 0.25);
+        font-family: var(--body);
+        font-size: 12.5pt;
+        line-height: 1.5;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .panel { display: flex; flex-direction: column; justify-content: center; gap: 0.17in; padding: 0 1in; min-height: 0; }
+      .panel p { margin: 0; max-width: 6.5in; }
+      .panel-open { justify-content: flex-end; padding-bottom: 0.3in; }
+      .panel-close { justify-content: flex-start; padding-top: 0.35in; }
+
+      /* where to fold: two small ticks in each margin */
+      .fold { position: absolute; left: 0.32in; right: 0.32in; height: 0; border-top: 0; pointer-events: none; }
+      .fold::before, .fold::after { content: ''; position: absolute; top: 0; width: 0.16in; border-top: 1px solid rgb(43 38 34 / 0.35); }
+      .fold::before { left: 0; }
+      .fold::after { right: 0; }
+      .fold-1 { top: calc(11in / 3); }
+      .fold-2 { top: calc(22in / 3); }
+
+      .sheet .wordmark { font-size: 0.68in; margin-bottom: 0.12in; }
+      .lead { font-family: var(--display); font-size: 0.34in; line-height: 1.1; color: var(--pen); }
+
+      .scan { display: grid; grid-template-columns: 2.15in 1fr; align-items: center; gap: 0.55in; }
+      .scan .qr { width: 2.15in; font-size: 0.16in; box-shadow: 0.07in 0.07in 0 rgb(43 38 34 / 0.16); transform: rotate(-2deg); }
+      .steps-title { font-family: var(--display); font-size: 0.36in; line-height: 1.05; color: var(--pencil); margin-bottom: 0.1in; }
+      .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 0.13in; }
+      .steps li { counter-increment: step; display: grid; grid-template-columns: 0.34in 1fr; gap: 0.12in; align-items: start; }
+      .steps li::before {
+        content: counter(step);
+        display: grid; place-items: center;
+        width: 0.34in; height: 0.34in; border-radius: 50%;
+        background: var(--pen); color: var(--card);
+        font-family: var(--display); font-size: 0.24in; line-height: 1;
+      }
+
+      .sign { display: flex; align-items: flex-end; gap: 0.18in; margin-top: 0.1in; font-family: var(--display); font-size: 0.42in; line-height: 1; }
+      .sign svg { width: 0.36in; height: auto; flex: none; transform: rotate(8deg) translateY(-0.04in); }
+      .sign-room { height: 0.9in; display: flex; align-items: center; color: rgb(43 38 34 / 0.38); font-size: 10pt; }
+
+      [contenteditable]:focus { outline: 2px dashed var(--pen); outline-offset: 4px; }
+
+      .letter-help { max-width: 8.5in; text-align: center; }
+      .letter-help .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.8rem; }
+      .letter-help .btn { width: auto; margin: 0; }
+      .letter-warn { color: var(--pencil); font-weight: 700; }
+      .letter-missing { max-width: 30rem; padding: 1rem; background: var(--card); border: 2px solid var(--ink); border-radius: 4px; }
+
+      @media print {
+        html, body { background: none; padding: 0; display: block; }
+        .letter-help, .screen-only { display: none !important; }
+        .sheet { box-shadow: none; background: none; }
+        @page { size: 8.5in 11in; margin: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="letter"></div>
+    <script src="vendor/qrcode.js"></script>
+    <script>
+      // Open this page as letter.html?mom=<Santhi's key> (the same key as her link). The key never
+      // leaves this browser. Every line of the letter can be clicked and reworded before printing;
+      // the wording is remembered on this computer only.
+      const LIVE = 'https://jrmckim.github.io/mom-trivia/';
+      const SAVE = 'mt:letter:v1';
+      const params = new URLSearchParams(location.search);
+      const root = document.getElementById('letter');
+      const key = params.get('mom');
+
+      if (!key) {
+        root.innerHTML = '<p class="letter-missing">Add Santhi\'s key to this page\'s address, like <b>letter.html?mom=YOUR-KEY</b>, to make her letter.</p>';
+      } else {
+        // The code on a printed letter has to open the published game, even when this page is being
+        // previewed from a laptop.
+        const base = location.hostname.endsWith('github.io') ? new URL('./', location.href).href : LIVE;
+        const link = new URL(base);
+        link.searchParams.set('mom', key);
+        if (params.get('g')) link.searchParams.set('g', params.get('g'));
+        const qr = qrcode(0, 'M');
+        qr.addData(link.href);
+        qr.make();
+        const n = qr.getModuleCount();
+        let path = '';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c + 2} ${r + 2}h1v1h-1z`;
+
+        root.innerHTML = `
+          <article class="sheet">
+            <span class="fold fold-1"></span>
+            <span class="fold fold-2"></span>
+
+            <section class="panel panel-open" data-part="open">
+              <h1 class="wordmark" contenteditable="true" data-k="title">Merry Christmas, Mom</h1>
+              <p class="lead" contenteditable="true" data-k="lead">This year we did not buy your present. We made it.</p>
+              <p contenteditable="true" data-k="open1">It is a game show. The subject is you, and every person in this room is a contestant. Tonight we find out, with points and a scoreboard, who in this family knows you best.</p>
+              <p contenteditable="true" data-k="open2">There is one problem. Only you have the answers.</p>
+            </section>
+
+            <section class="panel" data-part="scan">
+              <div class="scan">
+                <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code that opens your gift"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#2b2622"/></svg></div>
+                <div>
+                  <p class="steps-title" contenteditable="true" data-k="stepsTitle">Before the show can start</p>
+                  <ol class="steps">
+                    <li><span contenteditable="true" data-k="step1">Point your phone camera at this square and tap the link that appears.</span></li>
+                    <li><span contenteditable="true" data-k="step2">Answer the questions it asks you. There are only a few. Be honest, take your time, and do not let anyone peek.</span></li>
+                    <li><span contenteditable="true" data-k="step3">Tell us when you are done, then come and take the best seat in the room.</span></li>
+                  </ol>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel panel-close" data-part="close">
+              <p contenteditable="true" data-k="close1">After that, the show is yours. You start it from your phone, you move it along, and whenever it comes down to a judgment call, the call is yours.</p>
+              <p contenteditable="true" data-k="close2">You have always known everything about each of us. Tonight we get to show you that we were paying attention too.</p>
+              <p class="sign">
+                <span contenteditable="true" data-k="sign">With all our love,</span>
+                <svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 33C8 24 3 17 4 10.5 5 5 10.500 2.500 15 4.500c2.300 1 4 3 5 5.500 1-2.500 2.700-4.500 5-5.500 4.500-2 10 .5 11 6C37 17 32 24 20 33Z" fill="none" stroke="#b23a26" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/></svg>
+              </p>
+              <p class="sign-room"><span class="screen-only">Room for everyone to sign by hand. This line does not print.</span></p>
+            </section>
+          </article>`;
+
+        // Remember any rewording on this computer.
+        const fields = [...root.querySelectorAll('[data-k]')];
+        const original = Object.fromEntries(fields.map((el) => [el.dataset.k, el.textContent]));
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem(SAVE)) || {};
+        } catch {
+          saved = {};
+        }
+        fields.forEach((el) => {
+          if (typeof saved[el.dataset.k] === 'string') el.textContent = saved[el.dataset.k];
+          el.setAttribute('spellcheck', 'true');
+        });
+
+        const help = document.createElement('div');
+        help.className = 'letter-help';
+        help.innerHTML = `
+          <p>Prints on one sheet of letter paper and folds in thirds at the small marks in the margins. Click any line to change the wording.</p>
+          <p>In the print dialog, set the scale to 100% and turn on “Background graphics”.</p>
+          <p class="letter-warn" hidden></p>
+          <div class="row">
+            <button class="btn" id="print">Print the letter</button>
+            <button class="btn btn-second" id="restore">Put the original wording back</button>
+          </div>`;
+        document.body.appendChild(help);
+        const warn = help.querySelector('.letter-warn');
+
+        // Each third of the page has to hold its own words, or they run across a fold.
+        const check = () => {
+          const names = { open: 'top', scan: 'middle', close: 'bottom' };
+          const over = [...root.querySelectorAll('.panel')].filter((p) => p.scrollHeight > p.clientHeight + 1).map((p) => names[p.dataset.part]);
+          warn.hidden = !over.length;
+          warn.textContent = over.length ? `The ${over.join(' and ')} part is too long to fit between the folds. Trim it a little.` : '';
+        };
+        root.addEventListener('input', () => {
+          const next = {};
+          fields.forEach((el) => {
+            if (el.textContent !== original[el.dataset.k]) next[el.dataset.k] = el.textContent;
+          });
+          try {
+            localStorage.setItem(SAVE, JSON.stringify(next));
+          } catch {
+            /* private browsing: the wording just is not remembered */
+          }
+          check();
+        });
+        // Paste as plain words, so nothing brings its own formatting into the letter.
+        root.addEventListener('paste', (e) => {
+          e.preventDefault();
+          document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\s+/g, ' '));
+        });
+        root.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') e.preventDefault();
+        });
+        help.querySelector('#print').addEventListener('click', () => print());
+        help.querySelector('#restore').addEventListener('click', () => {
+          fields.forEach((el) => (el.textContent = original[el.dataset.k]));
+          try {
+            localStorage.removeItem(SAVE);
+          } catch {
+            /* nothing was saved */
+          }
+          check();
+        });
+        (document.fonts?.ready || Promise.resolve()).then(check);
+      }
+    </script>
+  </body>
+</html>
