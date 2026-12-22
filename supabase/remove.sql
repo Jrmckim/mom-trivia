@@ -1,4 +1,4 @@
--- Removes everything Mom Trivia added to the Supabase project. Run this after Christmas.
+-- Removes everything Santhi Trivia added to the Supabase project. Run this after Christmas.
 drop function if exists
   public.mt_now(), public.mt_role(text, text), public.mt_load(text, text),
   public.mt_save_prep(text, text, jsonb), public.mt_set_state(text, text, jsonb),

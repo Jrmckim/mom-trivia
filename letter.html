@@ -55,7 +55,7 @@
 
       .sign { display: flex; align-items: flex-end; gap: 0.18in; margin-top: 0.1in; font-family: var(--display); font-size: 0.42in; line-height: 1; }
       .sign svg { width: 0.36in; height: auto; flex: none; transform: rotate(8deg) translateY(-0.04in); }
-      .sign-room { height: 0.9in; display: flex; align-items: center; color: rgb(43 38 34 / 0.38); font-size: 10pt; }
+      .sign-name { width: fit-content; margin-left: 0.2in; font-family: var(--display); font-size: 0.66in; line-height: 1; color: var(--pen); transform: rotate(-4deg); transform-origin: left center; }
 
       [contenteditable]:focus { outline: 2px dashed var(--pen); outline-offset: 4px; }
 
@@ -130,7 +130,7 @@
                 <span contenteditable="true" data-k="sign">Love you,</span>
                 <svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 33C8 24 3 17 4 10.5 5 5 10.5 2.5 15 4.5c2.3 1 4 3 5 5.5 1-2.5 2.700-4.500 5-5.500 4.500-2 10 .5 11 6C37 17 32 24 20 33Z" fill="none" stroke="#b23a26" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
               </p>
-              <p class="sign-room"><span class="screen-only">Room to sign by hand. This line does not print.</span></p>
+              <p class="sign-name" contenteditable="true" data-k="name">Ro</p>
             </section>
           </article>`;
 

@@ -1,4 +1,4 @@
-# Mom Trivia
+# Santhi Trivia
 
 A family trivia game about Mom. She answers the questions first, on her phone.
 Then everyone plays on their phones while the questions show on the TV.

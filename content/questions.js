@@ -6,7 +6,7 @@
 const photo = (name) => `content/photos/${name}.jpg`;
 
 export const show = {
-  title: 'Mom Trivia',
+  title: 'Santhi Trivia',
   tagline: 'How well do you really know Santhi?',
   closing: 'Merry Christmas, Santhi. We love you.',
 };

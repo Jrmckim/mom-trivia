@@ -394,7 +394,7 @@ const GoButton = ({ label, control, disabled }) => html`
 function Done({ joinUrl, players, control, onEdit }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const data = { title: 'Mom Trivia', text: 'Join my trivia game. It is all about me.', url: joinUrl };
+    const data = { title: 'Santhi Trivia', text: 'Join my trivia game. It is all about me.', url: joinUrl };
     try {
       if (navigator.share) return await navigator.share(data);
       await navigator.clipboard.writeText(joinUrl);

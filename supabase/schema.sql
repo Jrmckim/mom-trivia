@@ -1,4 +1,4 @@
--- Mom Trivia: tables and functions. Safe to run in any Supabase project; everything is prefixed mt_.
+-- Santhi Trivia: tables and functions. Safe to run in any Supabase project; everything is prefixed mt_.
 --
 -- The questions themselves live in the code (content/questions.js). This holds only what
 -- changes: Mom's answers, who joined, what they guessed, and where the game is up to.

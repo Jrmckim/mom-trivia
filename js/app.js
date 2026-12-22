@@ -33,7 +33,7 @@ const joinUrl = base + (extra.toString() ? '?' + extra : '');
 document.documentElement.dataset.role = role;
 // Name the browser tab by who it is for, so several tabs on one computer can be told apart.
 const who = { host: 'TV', mom: "Santhi's phone" }[role] || (seat ? `Player ${seat}` : '');
-if (who) document.title = `${who} | Mom Trivia`;
+if (who) document.title = `${who} | Santhi Trivia`;
 
 // The questions and wording live in content/questions.js; the store only holds what changes
 // during a game. Stitch the two together so the screens see one game.
@@ -65,7 +65,7 @@ function App() {
   }, []);
 
   if (failed) return html`<${Notice} title="Can't reach the game">Check your internet connection, then reload this page.<//>`;
-  if (!store) return html`<${Notice} title="Mom Trivia">Loading.<//>`;
+  if (!store) return html`<${Notice} title="Santhi Trivia">Loading.<//>`;
   if (role === 'host') return html`<${Host} store=${store} code=${code} hostKey=${hostKey} joinUrl=${joinUrl} />`;
   if (role === 'mom') return html`<${Mom} store=${store} code=${code} momKey=${momKey} joinUrl=${joinUrl} />`;
   return html`<${Player} store=${store} code=${code} seat=${seat} />`;
