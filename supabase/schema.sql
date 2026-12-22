@@ -24,6 +24,7 @@ create table if not exists public.mt_players (
   id     text   not null,
   name   text   not null,
   emoji  text   not null default '🙂',
+  photo  text,  -- a small selfie as a data: URL; emoji then holds its short code
   joined bigint not null default (extract(epoch from clock_timestamp()) * 1000)::bigint,
   primary key (game, id)
 );
@@ -87,16 +88,22 @@ begin
   return true;
 end $$;
 
-create or replace function public.mt_join(p_code text, p_id text, p_name text, p_emoji text) returns boolean
+alter table public.mt_players add column if not exists photo text;
+
+-- A player's face is either a drawn one (p_emoji is its id) or a selfie (p_photo holds the
+-- picture and p_emoji a short code for it).
+drop function if exists public.mt_join(text, text, text, text);
+create or replace function public.mt_join(p_code text, p_id text, p_name text, p_emoji text, p_photo text default null) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select 1 from public.mt_games where code = p_code) then return false; end if;
   if p_id = 'mom' or length(p_id) > 64 or length(trim(p_name)) = 0 then return false; end if;
   if (select count(*) from public.mt_players where game = p_code) >= 40
      and not exists (select 1 from public.mt_players where game = p_code and id = p_id) then return false; end if;
-  insert into public.mt_players (game, id, name, emoji)
-  values (p_code, p_id, left(trim(p_name), 24), left(coalesce(p_emoji, '🙂'), 8))
-  on conflict (game, id) do update set name = excluded.name, emoji = excluded.emoji;
+  insert into public.mt_players (game, id, name, emoji, photo)
+  values (p_code, p_id, left(trim(p_name), 24), left(coalesce(p_emoji, '🙂'), 8),
+          case when p_photo like 'data:image/%' and length(p_photo) <= 60000 then p_photo end)
+  on conflict (game, id) do update set name = excluded.name, emoji = excluded.emoji, photo = excluded.photo;
   return true;
 end $$;
 
@@ -153,7 +160,7 @@ end $$;
 revoke all on function public.mt_role(text, text) from public, anon, authenticated;
 grant execute on function
   public.mt_now(), public.mt_load(text, text), public.mt_save_prep(text, text, jsonb),
-  public.mt_set_state(text, text, jsonb), public.mt_join(text, text, text, text),
+  public.mt_set_state(text, text, jsonb), public.mt_join(text, text, text, text, text),
   public.mt_answer(text, text, text, jsonb), public.mt_answers(text, text),
   public.mt_mom_pick(text, text, text, jsonb), public.mt_kick(text, text, text),
   public.mt_reset(text, text, boolean)

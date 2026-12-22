@@ -90,7 +90,13 @@ export function createSupabaseStore(cfg) {
     load: (code, key) => rpc('mt_load', { p_code: code, p_key: key }),
     savePrep: (code, key, prep) => rpc('mt_save_prep', { p_code: code, p_key: key, p_prep: prep }),
     setState: (code, key, state) => rpc('mt_set_state', { p_code: code, p_key: key, p_state: state }),
-    join: (code, player) => rpc('mt_join', { p_code: code, p_id: player.id, p_name: player.name, p_emoji: player.emoji }),
+    join: (code, player) => rpc('mt_join', { p_code: code, p_id: player.id, p_name: player.name, p_emoji: player.emoji, p_photo: player.photo || null }),
+    // Selfies, fetched only when a screen meets a face it has not seen yet.
+    async photos(code) {
+      const { data, error } = await sb.from('mt_players').select('emoji,photo').eq('game', code).not('photo', 'is', null);
+      if (error) throw new Error(error.message);
+      return data || [];
+    },
     answer: (code, qid, pid, value) => rpc('mt_answer', { p_code: code, p_qid: qid, p_pid: pid, p_value: value }),
     answers: async (code, key) => (await rpc('mt_answers', { p_code: code, p_key: key })) || [],
     momPick: (code, key, qid, value) => rpc('mt_mom_pick', { p_code: code, p_key: key, p_qid: qid, p_value: value }),

@@ -1,11 +1,10 @@
 // A player's phone: join once, then answer whatever the TV is showing.
 
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js';
-import { useGame, useNow, Edge, RankPicker, Notice, SHAPES, LETTERS } from './ui.js';
-import { rankPlayers, readLS, writeLS, uid, ordinal } from './util.js';
-import { fmtFor } from './questions.js';
-
-const EMOJI = ['🦚', '🐯', '🥭', '🌶️', '🪔', '🎄', '⭐', '🦉', '🐘', '🍪', '🎁', '🧣', '☕', '🪁', '🌙', '🦜'];
+import { useGame, useNow, Edge, RankPicker, Notice, Avatar, SHAPES, LETTERS, rememberPhoto } from './ui.js';
+import { rankPlayers, readLS, writeLS, uid, ordinal, selfieFrom } from './util.js';
+import { fmtFor, finalShown } from './questions.js';
+import { AVATARS } from './avatars.js';
 
 export function Player({ store, code, seat }) {
   const slot = code + (seat ? ':' + seat : '');
@@ -15,6 +14,7 @@ export function Player({ store, code, seat }) {
   const [sent, setSent] = useState(() => readLS(`mt:sent:${slot}`, {}));
   const state = game?.state || { phase: 'lobby' };
   const rejoining = useRef(0);
+  if (me?.photo) rememberPhoto(me.emoji, me.photo);
 
   // If the game was reset, slip back in under the same name.
   useEffect(() => {
@@ -28,13 +28,13 @@ export function Player({ store, code, seat }) {
   if (!loaded) return html`<${Notice} title="Finding the game">One moment.<//>`;
   if (!game) return html`<${Notice} title="No game found">Check the link, or scan the code on the TV again.<//>`;
 
-  const join = async (name, emoji) => {
-    const next = { id: me?.id || uid(), name, emoji };
+  const join = async (name, emoji, photo) => {
+    const next = { id: me?.id || uid(), name, emoji, ...(photo ? { photo } : {}) };
     await store.join(code, next);
     writeLS(`mt:me:${slot}`, next);
     setMe(next);
   };
-  if (!me) return html`<${Join} game=${game} onJoin=${join} />`;
+  if (!me) return html`<${Join} game=${game} players=${players} onJoin=${join} />`;
 
   const key = state.q ? state.q.id + ':' + state.startsAt : '';
   const mine = sent[key];
@@ -51,10 +51,11 @@ export function Player({ store, code, seat }) {
 
   let body;
   if (state.phase === 'lobby') {
-    body = html`<${Wait} title=${`You're in, ${me.name}`}>Watch the TV. The game starts when everyone has joined.<//>`;
+    body = html`<${Wait} title=${`You're in, ${me.name}`}>Watch the TV. Santhi starts the game when everyone has joined.<//>`;
   } else if (state.phase === 'question') {
     if (now < state.startsAt) {
-      body = html`<${Wait} title="Get ready" big=${Math.ceil((state.startsAt - now) / 1000)}>Question ${state.qi + 1} of ${state.total}<//>`;
+      const left = Math.ceil((state.startsAt - now) / 1000);
+      body = left > 5 ? html`<${Wait} title="Look at the TV">Question ${state.qi + 1} of ${state.total}<//>` : html`<${Wait} title="Get ready" big=${left}>Question ${state.qi + 1} of ${state.total}<//>`;
     } else if (mine?.late) {
       body = html`<${Wait} title="Just missed it">That one closed before your answer arrived.<//>`;
     } else if (mine) {
@@ -62,35 +63,39 @@ export function Player({ store, code, seat }) {
     } else if (now > state.endsAt) {
       body = html`<${Wait} title="Time's up">Look at the TV.<//>`;
     } else {
-      body = html`<${Answer} key=${key} q=${state.q} left=${Math.ceil((state.endsAt - now) / 1000)} onSubmit=${submit} />`;
+      body = html`<${Answer} key=${key} q=${state.q} me=${me} left=${Math.ceil((state.endsAt - now) / 1000)} onSubmit=${submit} />`;
     }
   } else if (state.phase === 'judging') {
-    body = html`<${Wait} title="Mom is choosing">${mine?.value ? `You wrote: “${mine.value}”` : 'Look at the TV.'}<//>`;
+    body = state.q.self
+      ? html`<${Wait} title="Santhi is still deciding">${mine?.value ? describe(state.q, mine.value) + '.' : 'Look at the TV.'}<//>`
+      : html`<${Wait} title="Santhi is choosing">${mine?.value ? `You wrote: “${mine.value}”` : 'Look at the TV.'}<//>`;
   } else if (state.phase === 'reveal') {
+    // Right or wrong only. The scores stay hidden until the end of the game.
     body = html`
-      <section class=${'result' + (result?.points ? ' is-win' : '')}>
-        <p class="result-tag">${result?.tag || 'No answer'}</p>
-        <p class="result-pts">${result?.points ? '+' + result.points : '0'}</p>
-        ${row && html`<p class="result-rank">You're ${ordinal(row.place)} with ${row.score.toLocaleString()} points</p>`}
+      <section class=${'result' + (result?.ok ? ' is-win' : '')}>
+        <p class="result-word">${result?.tag || 'No answer'}</p>
+        <p class="result-rank">The scores are revealed at the end.</p>
       </section>
     `;
-  } else if (state.phase === 'scores' || state.phase === 'final') {
-    body = html`
-      <section class="result is-win">
-        <p class="result-tag">${state.phase === 'final' ? 'Final result' : 'So far'}</p>
-        <p class="result-pts">${row ? ordinal(row.place) : ''}</p>
-        <p class="result-rank">${row ? row.score.toLocaleString() : 0} points</p>
-        ${state.phase === 'final' && game.meta?.closing && html`<p class="result-closing">${game.meta.closing}</p>`}
-      </section>
-    `;
+  } else if (state.phase === 'final') {
+    body =
+      finalShown(state, rows.length, now) < rows.length
+        ? html`<${Wait} title="That's the game">Look at the TV. The scores are going up.<//>`
+        : html`
+            <section class="result is-win">
+              <p class="result-tag">Final result</p>
+              <p class="result-pts">${row ? ordinal(row.place) : ''}</p>
+              <p class="result-rank">${row ? row.score.toLocaleString() : 0} points</p>
+              ${game.meta?.closing && html`<p class="result-closing">${game.meta.closing}</p>`}
+            </section>
+          `;
   }
 
   return html`
     <div class="phone">
       <${Edge} />
       <header class="phone-head">
-        <span class="phone-me">${me.emoji} ${me.name}</span>
-        <span class="phone-score">${(row?.score || 0).toLocaleString()}</span>
+        <span class="phone-me"><${Avatar} id=${me.emoji} />${me.name}</span>
       </header>
       <main class="phone-main">${body}</main>
     </div>
@@ -102,6 +107,7 @@ function describe(q, value) {
     const i = q.options.findIndex((o) => o.k === value);
     return `You chose ${LETTERS[i]}${q.options[i]?.text ? ': ' + q.options[i].text : ''}`;
   }
+  if (q.type === 'rank' && q.self) return `You guessed ${ordinal(value)} of ${q.items.length}`;
   if (q.type === 'rank') return 'Your order: ' + value.map((k) => q.items.find((it) => it.k === k)?.text).join(', ');
   if (q.type === 'number') return `Your guess: ${fmtFor(q)(value)}${q.unit ? ' ' + q.unit : ''}`;
   return `You wrote: “${value}”`;
@@ -115,18 +121,42 @@ const Wait = ({ title, big, children }) => html`
   </section>
 `;
 
-function Join({ game, onJoin }) {
+function Join({ game, players, onJoin }) {
+  const taken = players.map((p) => p.emoji);
   const [name, setName] = useState('');
-  const [emoji, setEmoji] = useState(EMOJI[Math.floor(Math.random() * EMOJI.length)]);
+  // Everyone is asked for a selfie. A drawn face is the fallback for a phone whose camera won't open.
+  const [selfie, setSelfie] = useState(null); // { id, photo }
+  const [drawn, setDrawn] = useState(false);
+  const [avatar, setAvatar] = useState(() => {
+    const free = AVATARS.filter((a) => !taken.includes(a.id));
+    const from = free.length ? free : AVATARS;
+    return from[Math.floor(Math.random() * from.length)].id;
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const ready = name.trim() && (drawn || selfie);
+  const snap = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setError('');
+    try {
+      const photo = await selfieFrom(file);
+      const id = 'ph' + uid().replace(/[^a-z0-9]/gi, '').slice(-6);
+      rememberPhoto(id, photo);
+      setSelfie({ id, photo });
+      setDrawn(false);
+    } catch {
+      setError("That photo didn't work. Try again, or use a drawn face.");
+    }
+  };
   const go = async (e) => {
     e.preventDefault();
-    if (!name.trim() || busy) return;
+    if (!ready || busy) return;
     setBusy(true);
     setError('');
     try {
-      await onJoin(name.trim(), emoji);
+      await (drawn ? onJoin(name.trim(), avatar) : onJoin(name.trim(), selfie.id, selfie.photo));
     } catch {
       setError("Couldn't join. Check your connection and try again.");
       setBusy(false);
@@ -141,21 +171,40 @@ function Join({ game, onJoin }) {
           <span>Your name</span>
           <input value=${name} onInput=${(e) => setName(e.target.value)} maxlength="24" autocomplete="given-name" autocapitalize="words" placeholder="What the family calls you" />
         </label>
-        <fieldset class="emoji">
-          <legend>Pick your marker</legend>
-          <div class="emoji-grid">
-            ${EMOJI.map((em) => html`<button type="button" key=${em} class=${em === emoji ? 'is-on' : ''} aria-pressed=${em === emoji} onClick=${() => setEmoji(em)}>${em}</button>`)}
-          </div>
-        </fieldset>
+        ${drawn
+          ? html`
+              <fieldset class="faces">
+                <legend>Pick your face</legend>
+                <div class="face-grid">
+                  ${AVATARS.map(
+                    (a) => html`<button type="button" key=${a.id} class=${(a.id === avatar ? 'is-on' : '') + (taken.includes(a.id) && a.id !== avatar ? ' is-taken' : '')} aria-pressed=${a.id === avatar} aria-label=${'Face ' + a.id.slice(1)} disabled=${taken.includes(a.id) && a.id !== avatar} onClick=${() => setAvatar(a.id)}><${Avatar} id=${a.id} /></button>`
+                  )}
+                </div>
+                <button type="button" class="btn-quiet" onClick=${() => setDrawn(false)}>Take a selfie instead</button>
+              </fieldset>
+            `
+          : html`
+              <fieldset class="selfie">
+                <legend>Your selfie</legend>
+                <p class="selfie-why">It goes up on the TV next to your answers.</p>
+                <label class=${'selfie-take' + (selfie ? ' has-photo' : '')}>
+                  <input type="file" accept="image/*" capture="user" onChange=${snap} />
+                  ${selfie ? html`<img src=${selfie.photo} alt="Your selfie" />` : html`<span class="selfie-blank" aria-hidden="true"></span>`}
+                  <span class="selfie-label">${selfie ? 'Take it again' : 'Take a selfie'}</span>
+                </label>
+                <button type="button" class="btn-quiet" onClick=${() => setDrawn(true)}>Camera not working? Use a drawn face</button>
+              </fieldset>
+            `}
         ${error && html`<p class="error">${error}</p>`}
-        <button class="btn" disabled=${!name.trim() || busy}>${busy ? 'Joining' : 'Join the game'}</button>
+        <button class="btn" disabled=${!ready || busy}>${busy ? 'Joining' : !name.trim() ? 'Type your name' : ready ? 'Join the game' : 'Take your selfie first'}</button>
       </form>
     </div>
   `;
 }
 
-function Answer({ q, left, onSubmit }) {
-  const [value, setValue] = useState(q.type === 'rank' ? [] : '');
+function Answer({ q, me, left, onSubmit }) {
+  const [value, setValue] = useState(q.type === 'rank' && !q.self ? [] : '');
+  const ranked = q.type === 'rank' && q.self && q.items.some((it) => it.k === me.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const send = async (v) => {
@@ -176,9 +225,10 @@ function Answer({ q, left, onSubmit }) {
     <section class="answer">
       <p class="answer-left">${left}s</p>
       <h1 class="answer-prompt">${q.prompt}</h1>
+      ${q.image && html`<img class="answer-pic" src=${q.image} alt="" />`}
       ${q.type === 'mc' &&
       html`
-        <div class=${'picks' + (q.options.some((o) => o.image) ? ' picks-photos' : '')}>
+        <div class=${'picks' + (q.options.some((o) => o.image) ? ' picks-photos' : '') + (q.options.length === 2 ? ' picks-two' : '')}>
           ${q.options.map(
             (o, i) => html`
               <button key=${o.k} class=${`pick opt-${i}`} disabled=${busy} onClick=${() => send(o.k)}>
@@ -191,6 +241,20 @@ function Answer({ q, left, onSubmit }) {
         </div>
       `}
       ${q.type === 'rank' &&
+      q.self &&
+      (ranked
+        ? html`
+            <p class="spot-how">Santhi is ranking all ${q.items.length} of you right now. Where will she put you? 1 is “${q.top}”, ${q.items.length} is “${q.bottom}”.</p>
+            <div class="spots">
+              ${q.items.map(
+                (_, i) => html`<button type="button" key=${i} class=${'spot' + (value === i + 1 ? ' is-on' : '')} aria-pressed=${value === i + 1} onClick=${() => setValue(i + 1)}>${i + 1}</button>`
+              )}
+            </div>
+            <button class="btn" disabled=${busy || !value} onClick=${() => send(value)}>${value ? `Lock in ${ordinal(value)}` : 'Pick your spot'}</button>
+          `
+        : html`<p class="spot-how">You joined after this round started, so sit this one out and watch the TV.</p>`)}
+      ${q.type === 'rank' &&
+      !q.self &&
       html`
         <${RankPicker} items=${q.items} value=${value} onChange=${setValue} top=${q.top} bottom=${q.bottom} />
         <button class="btn" disabled=${busy || value.length !== q.items.length} onClick=${() => send(value)}>Lock in this order</button>

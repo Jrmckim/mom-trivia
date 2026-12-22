@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Gift card for Mom</title>
+    <title>Gift card for Santhi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/style.css?v=2" />
+    <link rel="stylesheet" href="css/style.css?v=20" />
     <style>
       html { background: #d8d0bf; }
       body { background: none; display: grid; place-items: center; gap: 1.2rem; padding: 2rem 1rem; }
@@ -38,12 +38,12 @@
     <div id="card"></div>
     <script src="vendor/qrcode.js"></script>
     <script>
-      // Open this page as card.html?mom=<Mom's key> (the same key as her link). It never leaves this browser.
+      // Open this page as card.html?mom=<Santhi's key> (the same key as her link). It never leaves this browser.
       const params = new URLSearchParams(location.search);
       const root = document.getElementById('card');
       const key = params.get('mom');
       if (!key) {
-        root.innerHTML = '<p class="card-missing">Add Mom\'s key to this page\'s address, like <b>card.html?mom=YOUR-KEY</b>, to make her card.</p>';
+        root.innerHTML = '<p class="card-missing">Add Santhi\'s key to this page\'s address, like <b>card.html?mom=YOUR-KEY</b>, to make her card.</p>';
       } else {
         const link = new URL('./', location.href);
         link.searchParams.set('mom', key);
@@ -59,7 +59,7 @@
           <div class="card-sheet">
             <div class="edge"></div>
             <div class="card-body">
-              <h1 class="wordmark">Merry Christmas, Mom</h1>
+              <h1 class="wordmark">Merry Christmas, Santhi</h1>
               <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code that opens your gift"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#2b2622"/></svg></div>
               <p class="card-how">Your gift is inside this square. Point your phone camera at it and tap the link.</p>
             </div>

@@ -44,7 +44,7 @@ export function createLocalStore() {
     },
     watch(code, cb) {
       ensure(code);
-      const push = () => cb({ game: read(K(code, 'game')), players: read(K(code, 'players'), []) });
+      const push = () => cb({ game: read(K(code, 'game')), players: read(K(code, 'players'), []).map(({ photo, ...p }) => p) });
       listeners.add(push);
       push();
       return () => listeners.delete(push);
@@ -70,11 +70,14 @@ export function createLocalStore() {
     async join(code, player) {
       const list = read(K(code, 'players'), []).filter((p) => p.id !== player.id);
       const old = read(K(code, 'players'), []).find((p) => p.id === player.id);
-      list.push({ id: player.id, name: player.name.slice(0, 24), emoji: player.emoji, joined: old?.joined || Date.now() });
+      list.push({ id: player.id, name: player.name.slice(0, 24), emoji: player.emoji, photo: player.photo || null, joined: old?.joined || Date.now() });
       list.sort((a, b) => a.joined - b.joined);
       write(K(code, 'players'), list);
       changed();
       return true;
+    },
+    async photos(code) {
+      return read(K(code, 'players'), []).filter((p) => p.photo).map((p) => ({ emoji: p.emoji, photo: p.photo }));
     },
     async answer(code, qid, pid, value) {
       const state = read(K(code, 'game')).state;

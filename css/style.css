@@ -497,8 +497,8 @@ img {
 
 .picks-photos .pick img {
   border-radius: 2px;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  aspect-ratio: 1;
+  object-fit: contain;
   width: 100%;
 }
 
@@ -923,8 +923,8 @@ html[data-role='host'] body {
 
 .opts-photos .opt-img {
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  aspect-ratio: 1;
+  object-fit: contain;
   border: 0.06em solid var(--ink);
   border-radius: 0.08em;
 }
@@ -1416,4 +1416,1028 @@ html[data-role='host'] body {
   .confetti {
     display: none;
   }
+}
+
+/* two photos side by side: each shown whole, whatever its shape */
+.opts-photos.opts-two {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
+  gap: 1em 2em;
+  padding: 0.4em 2em 0.2em;
+}
+
+.opts-photos.opts-two .opt {
+  min-height: 0;
+}
+
+.opts-photos.opts-two .opt-img {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border: 0;
+}
+
+.reveal .opts-photos.opts-two {
+  padding-inline: 0.5em;
+  gap: 1em 1.2em;
+}
+
+.picks-photos.picks-two {
+  grid-template-columns: 1fr;
+}
+
+.picks-photos.picks-two .pick img {
+  aspect-ratio: auto;
+  height: 27dvh;
+  object-fit: contain;
+}
+
+/* everyone is waiting for Mom to finish ranking */
+.judging-wait {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6em;
+  text-align: center;
+}
+
+.judging-big {
+  font-family: var(--display);
+  font-size: 5em;
+  line-height: 1;
+  background: linear-gradient(transparent 60%, var(--tape) 60% 90%, transparent 90%);
+  padding: 0 0.15em;
+  transform: rotate(-1.5deg);
+}
+
+.reveal-order.is-dense {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: row;
+  gap: 0.35em 0.6em;
+}
+
+.reveal-order.is-dense li {
+  font-size: 1.25em;
+}
+
+/* photo rounds: a shorter headline leaves the room to the photos */
+.question.has-photos:not(.is-intro) .q-prompt {
+  font-size: 2.8em;
+}
+
+/* Mom's own questions */
+.review-head {
+  margin-top: 0.8rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+
+.btn-add {
+  padding: 0.75em 0.9em;
+  border: 2px dashed var(--ink);
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.kind {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.kind legend {
+  padding: 0;
+  font-weight: 700;
+  margin-bottom: 0.45em;
+}
+
+/* Mom sees the photos the family is choosing between */
+.mom-photos {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.mom-photos figure {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.45rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--card);
+}
+
+.mom-photos img {
+  width: 100%;
+  height: 25dvh;
+  object-fit: contain;
+}
+
+.mom-photos figcaption {
+  font-weight: 700;
+  text-align: center;
+}
+
+.mom-photos.is-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.mom-photos.is-grid img {
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.mom-photos .is-mine {
+  background: var(--tape);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.review-img {
+  width: 7rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 2px solid var(--pen);
+  border-radius: 3px;
+}
+
+/* Two truths and a lie: three sentences read better stacked */
+.opts.opts-three {
+  grid-template-columns: 1fr;
+}
+
+.opts.opts-three .opt {
+  font-size: 1.5em;
+}
+
+.field-lie span {
+  color: var(--pencil);
+}
+
+/* Written answers pop up one at a time */
+.card.is-waiting {
+  visibility: hidden;
+}
+
+.card.is-in {
+  animation: card-in 0.55s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    scale: 0.55;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Guess your own spot in Mom's order */
+.spot-how {
+  font-size: 1.05rem;
+}
+
+.spots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+}
+
+.spot {
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 2rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.spot.is-on {
+  background: var(--tape);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.reveal-guess {
+  margin-left: auto;
+  padding-left: 0.8em;
+  font-size: 0.72em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.reveal-guess.is-right {
+  font-weight: 700;
+  color: var(--pencil);
+}
+
+/* A photo that goes with a write-in question */
+.q-pic {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 2.4em;
+}
+
+.q-pic img,
+.judging-pic {
+  height: 100%;
+  min-height: 0;
+  max-width: 32%;
+  object-fit: contain;
+  padding: 0.5em;
+  border: 0.07em solid var(--ink);
+  background: var(--card);
+  box-shadow: 0.2em 0.2em 0 rgb(43 38 34 / 0.2);
+  transform: rotate(-1.2deg);
+}
+
+.judging-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.judging-body .cards {
+  flex: 1;
+}
+
+.judging-body.has-pic {
+  align-items: center;
+  gap: 1.6em;
+  padding: 0.8em 0;
+}
+
+.judging-body.has-pic .judging-pic {
+  max-width: 24%;
+}
+
+.judging-body.has-pic .cards {
+  align-self: stretch;
+  grid-template-columns: repeat(2, 1fr);
+  padding: 0.4em 0;
+}
+
+.judging-body.has-pic .cards-dense {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.answer-pic,
+.mom-pic {
+  display: block;
+  width: 100%;
+  max-height: 34dvh;
+  object-fit: contain;
+}
+
+.mom-pic {
+  max-height: 24dvh;
+}
+
+/* ---------- Faces: the little drawing each player picks ---------- */
+.av {
+  display: inline-block;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: middle;
+}
+
+.av svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.chip .av {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.phone-me {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+/* joining: tap your name, pick a face */
+.who-are-you,
+.faces {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.who-are-you legend,
+.faces legend {
+  padding: 0;
+  font-weight: 700;
+  margin-bottom: 0.45em;
+}
+
+.names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.name {
+  min-height: 3rem;
+  padding: 0.5em 0.6em;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.name.is-on {
+  background: var(--tape);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.who-are-you .btn-quiet {
+  margin-top: 0.7rem;
+}
+
+.face-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.3rem;
+}
+
+.face-grid button {
+  aspect-ratio: 1;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+}
+
+.face-grid button.is-on {
+  border-color: var(--ink);
+  background: var(--tape);
+}
+
+.face-grid button.is-taken {
+  opacity: 0.22;
+}
+
+.face-grid .av {
+  width: 100%;
+  height: 100%;
+}
+
+.claim {
+  display: grid;
+  gap: 1rem;
+  margin: auto 0;
+  padding-bottom: 8vh;
+}
+
+.claim h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1.05;
+}
+
+/* right or wrong, with no points: the scores are kept for the end */
+.result-word {
+  margin-bottom: 0.25em;
+  font-family: var(--display);
+  font-size: 3.8rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.result.is-win .result-word {
+  color: var(--pencil);
+}
+
+/* ---------- Mom runs the game from her phone ---------- */
+.btn-second {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--hairline);
+}
+
+.mom-go {
+  padding: 1em 1.2em;
+  font-size: 1.2rem;
+}
+
+.mom-sub {
+  margin-top: 0.4rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+
+.mom-joined {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.mom-order {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.mom-order li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.35em 0.7em;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--card);
+  font-weight: 700;
+}
+
+.mom-order li > span:first-child {
+  width: 1.3em;
+  font-family: var(--display);
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--pen);
+  text-align: center;
+}
+
+.roster {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.roster-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.roster-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7em 0.8em;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.15rem;
+}
+
+.roster-x {
+  flex: none;
+  width: 3rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.rank-item .av {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+/* Mom's four-photo choices: one to a row, so each can be seen properly */
+.choices-photos.is-big {
+  grid-template-columns: 1fr;
+}
+
+/* ---------- TV ---------- */
+.lobby-waiting {
+  margin-top: 0.7em;
+  font-size: 1.1em;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.rank-tv-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+/* four photos: give the whole width of the screen to them */
+.tv > main.has-four,
+.tv > main.reveal.has-photos {
+  padding: 1.4em 1.5em 1.6em;
+}
+
+.question.has-four:not(.is-intro) .q-prompt,
+.reveal.has-photos .q-prompt {
+  font-size: 2.3em;
+}
+
+.has-four .q-body {
+  padding: 0.7em 0;
+}
+
+.opts-four {
+  gap: 0.7em;
+}
+
+.opts-four .opt {
+  gap: 0.2em;
+  padding: 0.22em;
+  font-size: 1.15em;
+  box-shadow: 0.12em 0.12em 0 var(--ink);
+}
+
+/* the letter sits on the corner of the photo instead of taking a row of its own */
+.opts-four .opt-shape {
+  position: absolute;
+  left: 0.5em;
+  top: 0.5em;
+  z-index: 1;
+  padding: 0.05em 0.5em;
+  border: 0.07em solid var(--ink);
+  border-radius: 0.2em;
+  background: var(--card);
+}
+
+.reveal-cols.is-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.reveal.has-photos .reveal-answer .opts {
+  font-size: 1em;
+}
+
+.opt-who .av {
+  width: 1.5em;
+  height: 1.5em;
+}
+
+.opts-photos .opt-who {
+  min-height: 1.6em;
+  gap: 0.2em;
+}
+
+/* written answers: every card the same size, names added once Mom has chosen */
+.cards-2 { grid-template-columns: repeat(2, 1fr); }
+.cards-3 { grid-template-columns: repeat(3, 1fr); }
+.cards-4 { grid-template-columns: repeat(4, 1fr); }
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  overflow: visible;
+}
+
+.card-text {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.card-by {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 1.7em;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.card.is-pick {
+  background: var(--tape);
+  box-shadow: 0 0 0 0.12em var(--pencil), 0.22em 0.22em 0 rgb(43 38 34 / 0.25);
+}
+
+.card.is-pick .card-by {
+  color: var(--ink);
+}
+
+.card-stamp {
+  position: absolute;
+  right: -0.5em;
+  top: -0.6em;
+  padding: 0.12em 0.6em 0.08em;
+  border-radius: 0.15em;
+  background: var(--pencil);
+  color: var(--card);
+  font-family: var(--display);
+  font-size: 1.05em;
+  line-height: 1.1;
+  transform: rotate(5deg);
+}
+
+/* who got it, without the points */
+.round li {
+  grid-template-columns: auto 1fr;
+}
+
+.round li.is-ok .round-tag {
+  color: var(--pencil);
+  font-weight: 700;
+}
+
+.round.is-dense {
+  font-size: 0.95em;
+}
+
+.reveal-order.is-self {
+  width: min(100%, 38em);
+}
+
+.reveal-order.is-self.is-dense {
+  width: 100%;
+}
+
+.reveal-order .who {
+  flex: 1;
+}
+
+/* the final scores go up one row at a time, last place first */
+.board li.is-hidden {
+  visibility: hidden;
+}
+
+.board li.is-up {
+  animation: slide 0.5s both;
+}
+
+.board-bar i {
+  animation: none;
+}
+
+.board li.is-up .board-bar i {
+  animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.final-winner .who {
+  gap: 0.25em;
+}
+
+.final-winner .av {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+/* one photo at a time, as large as the screen allows, before the four go up together */
+.question.is-spot .q-prompt {
+  font-size: 2.3em;
+}
+
+.spot-photo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.spot-photo figure {
+  position: absolute;
+  inset: 0.7em 0 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.35em;
+  border: 0.09em solid var(--ink);
+  border-radius: 0.2em;
+  box-shadow: 0.2em 0.2em 0 var(--ink);
+  animation: card-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.spot-photo img {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  border: 0.06em solid var(--ink);
+}
+
+.spot-photo figcaption {
+  position: absolute;
+  left: 0.8em;
+  top: 0.8em;
+  padding: 0.05em 0.6em;
+  border: 0.07em solid var(--ink);
+  border-radius: 0.2em;
+  background: var(--card);
+  font-size: 1.5em;
+  font-weight: 700;
+}
+
+.round li {
+  grid-template-columns: auto 1fr;
+}
+
+.round .round-tag {
+  text-align: left;
+  font-size: 0.9em;
+}
+
+.reveal-order.is-self li {
+  font-size: 1.9em;
+}
+
+.reveal-order.is-self.is-dense li {
+  font-size: 1.45em;
+}
+
+.final-winner.is-pending {
+  font-size: 4.6em;
+}
+
+/* five or six written answers beside a photo: smaller type so nothing is cut off */
+.judging-body.has-pic .cards.is-many {
+  gap: 0.7em;
+}
+
+.judging-body.has-pic .cards.is-many .card {
+  padding: 0.3em 0.8em;
+  gap: 0.1em;
+  font-size: calc(1.12em * var(--fit, 1));
+}
+
+.judging-body.has-pic .cards.is-many .card-by {
+  min-height: 1.5em;
+}
+
+/* guess-your-own-spot rounds: leave room for everyone's name under the question */
+.question.is-self:not(.is-intro) .q-prompt {
+  max-width: 24em;
+  font-size: 2.9em;
+}
+
+.question.is-self .q-body {
+  padding: 0.9em 0;
+}
+
+.question.is-self .rank-ends {
+  font-size: 1.25em;
+  margin-bottom: 0.7em;
+}
+
+.question.is-self .rank-tv-item {
+  font-size: 1.55em;
+}
+
+.question.is-self.is-crowd .rank-tv-item {
+  font-size: 1.2em;
+}
+
+/* six or seven people: still one list, a little tighter */
+.reveal-order.is-self.is-mid {
+  gap: 0.3em;
+}
+
+.reveal-order.is-self.is-mid li {
+  font-size: 1.35em;
+}
+
+/* the TV shrinks the type on all cards together when a long answer would not fit */
+.cards .card {
+  font-size: calc(1.4em * var(--fit, 1));
+}
+
+.cards .card-text {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.board + .final-closing {
+  margin-top: 0.35em;
+}
+
+/* ranking reveal: Santhi's order down the page, and beside each spot a sticker for everyone who guessed it */
+.reveal-label-side {
+  margin-left: 1.2em;
+  font-weight: 400;
+  font-size: 0.8em;
+}
+
+.reveal-order.is-self {
+  width: 100%;
+}
+
+.reveal-order.is-self li {
+  padding: 0;
+  border: 0;
+  background: none;
+  gap: 0.5em;
+}
+
+.reveal-spot {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  flex: 0 0 11.5em;
+  min-width: 0;
+  padding: 0.25em 0.8em 0.25em 0.35em;
+  border: 0.06em solid var(--ink);
+  border-radius: 0.2em;
+  background: var(--card);
+}
+
+.stickers {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  font-size: 0.86em;
+}
+
+.stickers.is-many {
+  font-size: 0.64em;
+  gap: 0.4em;
+}
+
+.sticker {
+  display: inline-flex;
+  padding: 0.22em 0.7em 0.22em 0.35em;
+  border-radius: 0.18em;
+  box-shadow: 0.08em 0.1em 0 rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+  animation: stick 0.35s 1.7s both;
+}
+
+.sticker .who {
+  flex: none;
+}
+
+.sticker .av {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.sticker-0 { background: var(--tape); transform: rotate(-2.5deg); }
+.sticker-1 { background: var(--note-pink); transform: rotate(1.8deg); }
+.sticker-2 { background: var(--note-blue); transform: rotate(-1.2deg); }
+.sticker-3 { background: var(--note-lilac); transform: rotate(2.4deg); }
+
+/* the one who guessed their own spot correctly */
+.sticker.is-right {
+  background: var(--note-green);
+  outline: 0.12em solid var(--ink);
+}
+
+.sticker.is-right::after {
+  content: '✓';
+  margin-left: 0.4em;
+}
+
+@keyframes stick {
+  from { opacity: 0; scale: 1.5; }
+}
+
+.reveal-order.is-self.is-dense .reveal-spot {
+  flex-basis: 8.5em;
+}
+
+.reveal-order.is-self.is-dense .stickers {
+  font-size: 0.5em;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker { animation: none; }
+}
+
+/* a long name stays on one line so every row is the same height */
+.reveal-spot {
+  flex-basis: 13.5em;
+}
+
+.reveal-spot .who {
+  flex: 1;
+  min-width: 0;
+}
+
+.reveal-spot .who > span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* a selfie as a player's face */
+.av-photo {
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--tape);
+  box-shadow: 0 0 0 0.09em var(--ink);
+}
+
+.av-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* joining: take a selfie */
+.selfie {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.selfie legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.selfie-why {
+  justify-self: start;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.selfie-take {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.selfie-take input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.selfie-take img,
+.selfie-blank {
+  display: block;
+  width: 9.5rem;
+  height: 9.5rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 4px 4px 0 var(--tape-dark);
+  object-fit: cover;
+}
+
+.selfie-blank {
+  background:
+    radial-gradient(circle at 50% 38%, var(--ink) 0 1.45rem, transparent 1.5rem),
+    radial-gradient(ellipse 3.3rem 2.6rem at 50% 100%, var(--ink) 0 99%, transparent 100%),
+    var(--tape);
+  opacity: 0.9;
+}
+
+.selfie-label {
+  padding: 0.55em 1.1em;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--card);
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.selfie-take:focus-within .selfie-label {
+  outline: 3px solid var(--pen);
+  outline-offset: 2px;
+}
+
+.selfie-take.has-photo .selfie-label {
+  box-shadow: 1px 1px 0 var(--ink);
+  font-weight: 400;
+}
+
+.faces .btn-quiet {
+  margin-top: 0.7rem;
 }

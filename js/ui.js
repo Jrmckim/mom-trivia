@@ -1,9 +1,30 @@
-// Hooks and small components shared by the TV, the phones and Mom's screen.
+// Hooks and small components shared by the TV, the phones and Santhi's screen.
 
-import { html, useState, useEffect, useMemo } from '../vendor/preact-htm.js';
+import { html, useState, useEffect, useMemo, useRef } from '../vendor/preact-htm.js';
+import { avatarSvg } from './avatars.js';
+
+// Selfies are too big to send with every update, so each screen fetches them once and keeps them
+// here. A player whose face is a selfie has a short code beginning "ph" where a drawn face has its id.
+const photos = new Map();
+export const isPhoto = (id) => typeof id === 'string' && id.startsWith('ph');
+export const rememberPhoto = (id, url) => isPhoto(id) && url && photos.set(id, url);
 
 export function useGame(store, code) {
   const [snap, setSnap] = useState({ game: null, players: [], loaded: false });
+  const [, setSeen] = useState(0);
+  const asked = useRef(0);
+  useEffect(() => {
+    const missing = snap.players.some((p) => isPhoto(p.emoji) && !photos.has(p.emoji));
+    if (!missing || !store.photos || Date.now() - asked.current < 3000) return;
+    asked.current = Date.now();
+    store
+      .photos(code)
+      .then((list) => {
+        (list || []).forEach((x) => rememberPhoto(x.emoji, x.photo));
+        setSeen((n) => n + 1);
+      })
+      .catch(() => {});
+  }, [snap.players]);
   useEffect(
     () =>
       store.watch(code, ({ game, players }) =>
@@ -47,8 +68,18 @@ export const Edge = ({ flip }) => html`<div class=${'edge' + (flip ? ' edge-flip
 export const SHAPES = ['▲', '◆', '●', '■', '★', '⬟'];
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
+// A player's face: the selfie they took when they joined, or a drawn face if they skipped it.
+export function Avatar({ id, title }) {
+  const svg = useMemo(() => (isPhoto(id) ? '' : avatarSvg(id)), [id]);
+  if (isPhoto(id)) return html`<span class="av av-photo" title=${title}>${photos.has(id) && html`<img src=${photos.get(id)} alt="" />`}</span>`;
+  return html`<span class="av" title=${title} dangerouslySetInnerHTML=${{ __html: svg }}></span>`;
+}
+
+// Face and name together, inline in a sentence or a list.
+export const Who = ({ player }) => html`<span class="who"><${Avatar} id=${player?.emoji} /><span>${player?.name || 'Someone'}</span></span>`;
+
 export const Chip = ({ player, children }) => html`
-  <span class="chip"><span class="chip-emoji">${player?.emoji || '🙂'}</span><span class="chip-name">${player?.name || 'Someone'}</span>${children}</span>
+  <span class="chip"><${Avatar} id=${player?.emoji} /><span class="chip-name">${player?.name || 'Someone'}</span>${children}</span>
 `;
 
 // Tap items in order. Tap a numbered item again to take it (and everything after it) back out.
@@ -68,6 +99,7 @@ export function RankPicker({ items, value, onChange, top, bottom }) {
             <li key=${it.k}>
               <button type="button" class=${'rank-item' + (at >= 0 ? ' is-set' : '')} onClick=${() => tap(it.k)} aria-pressed=${at >= 0}>
                 <span class="rank-num">${at >= 0 ? at + 1 : ''}</span>
+                ${it.av && html`<${Avatar} id=${it.av} />`}
                 <span class="rank-text">${it.text}</span>
               </button>
             </li>

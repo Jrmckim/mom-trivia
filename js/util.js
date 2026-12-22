@@ -66,3 +66,26 @@ export function rankPlayers(players, scores = {}) {
   });
   return rows;
 }
+
+// Turns a photo from the phone's camera into a small square picture, as text that can be stored
+// with the player. Cropped a little above centre, where the face usually is in a selfie.
+export async function selfieFrom(file, size = 192) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error('not a photo'));
+      i.src = url;
+    });
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const side = Math.min(w, h);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    canvas.getContext('2d').drawImage(img, (w - side) / 2, (h - side) * 0.35, side, side, 0, 0, size, size);
+    return canvas.toDataURL('image/jpeg', 0.72);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

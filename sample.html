@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sample game | Mom Trivia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --paper: #e7dcc5;
+        --card: #fffdf7;
+        --ink: #2b2622;
+        --ink-soft: #5f564c;
+        --tape: #f1d47a;
+        --pencil: #b23a26;
+        --pen: #2a4b9b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: 'Courier Prime', 'Courier New', monospace;
+        overflow: hidden;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        padding: 8px 12px;
+        background: var(--card);
+        border-bottom: 2px solid var(--ink);
+      }
+      .bar h1 {
+        margin: 0;
+        font: 400 1.5rem/1 'Caveat Brush', cursive;
+      }
+      .bar h1 {
+        margin-right: auto;
+      }
+      #status {
+        order: 5;
+        flex: 1 1 100%;
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+      }
+      .bar label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .bar input {
+        width: 1.05rem;
+        height: 1.05rem;
+        accent-color: var(--pen);
+      }
+      button {
+        font: 700 0.9rem/1 'Courier Prime', monospace;
+        color: var(--ink);
+        padding: 0.6rem 0.9rem;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        background: var(--card);
+        cursor: pointer;
+      }
+      #next {
+        background: var(--tape);
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+      #next:active:not(:disabled) {
+        transform: translate(2px, 2px);
+        box-shadow: none;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+        box-shadow: none;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--pen);
+        outline-offset: 2px;
+      }
+      #stage {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+      }
+      .screen {
+        position: absolute;
+        margin: 0;
+      }
+      .screen figcaption {
+        height: 22px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 22px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .box {
+        position: relative;
+        overflow: hidden;
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        background: #f3ead8;
+        box-shadow: 3px 3px 0 rgb(43 38 34 / 0.25);
+      }
+      .phone .box {
+        border-radius: 14px;
+      }
+      iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        border: 0;
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <h1>Sample game</h1>
+      <p id="status" aria-live="polite">Setting up.</p>
+      <label><input type="checkbox" id="auto" checked /> Play the phones for me</label>
+      <button id="next" disabled>Tap Santhi's Start</button>
+      <button id="restart">Start over</button>
+    </header>
+    <main id="stage">
+      <figure class="screen tv" id="s-tv">
+        <figcaption>The TV</figcaption>
+        <div class="box"><iframe id="f-tv" title="The TV"></iframe></div>
+      </figure>
+      <figure class="screen phone" id="s-mom">
+        <figcaption>Santhi's phone</figcaption>
+        <div class="box"><iframe id="f-mom" title="Santhi's phone"></iframe></div>
+      </figure>
+      <figure class="screen phone" id="s-p1">
+        <figcaption id="c-p1">Player 1's phone</figcaption>
+        <div class="box"><iframe id="f-p1" title="First player's phone"></iframe></div>
+      </figure>
+      <figure class="screen phone" id="s-p2">
+        <figcaption id="c-p2">Player 2's phone</figcaption>
+        <div class="box"><iframe id="f-p2" title="Second player's phone"></iframe></div>
+      </figure>
+    </main>
+    <script type="module" src="js/sample.js"></script>
+  </body>
+</html>

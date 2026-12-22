@@ -1,130 +1,115 @@
 // The game's content. Edit this file, push, and the game changes.
-// "prompt" is how the family sees it on the TV; "prepPrompt" is how it's worded to Mom.
+// "prompt" is how the family sees it on the TV; "prepPrompt" is how it's worded to Santhi.
 // Question shapes are described at the top of js/questions.js.
-// Changing a question's id or its options/items after Mom has answered it means she must answer it again.
+// Changing a question's id or its options/items after Santhi has answered it means she must answer it again.
 
-const photo = (label, color) =>
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${color}"/><text x="200" y="165" font-family="sans-serif" font-size="40" font-weight="700" fill="#fff" text-anchor="middle">${label}</text></svg>`
-  );
+const photo = (name) => `content/photos/${name}.jpg`;
 
 export const show = {
   title: 'Mom Trivia',
-  tagline: 'How well do you really know Mom?',
-  closing: 'Merry Christmas, Mom. We love you.',
+  tagline: 'How well do you really know Santhi?',
+  closing: 'Merry Christmas, Santhi. We love you.',
 };
 
+// One real photo, one AI fake. `answer` is the position of the real one in `options`.
+const realOrFake = (id, round, options, answer) => ({
+  id,
+  type: 'mc',
+  time: 20,
+  prompt: `Real or AI? Pick the real photo. Round ${round} of 3`,
+  options: options.map((name) => ({ image: photo(name) })),
+  answer,
+});
+
+// Santhi ranks the people playing, live, on her phone. Meanwhile each player guesses their own spot
+// in her order. When she is done the TV shows her order, with a sticker beside each spot for
+// everyone who guessed it. "prepPrompt" and "prepHint" are how it is worded on her phone.
+const whereAmI = (id, prompt, prepPrompt, prepHint) => ({ id, type: 'rank', items: 'players', prompt, prepPrompt, prepHint, top: 'First pick', bottom: 'Last pick' });
+
 export const questions = [
+  realOrFake('photo-1', 1, ['w9b', 'k4t'], 1),
   {
     id: 'movie',
     type: 'mc',
     prep: 'write',
-    prompt: "What is Mom's favourite movie of all time?",
+    prompt: "What is Santhi's favourite movie of all time?",
     prepPrompt: "What's your favourite movie of all time?",
     prepHint: 'Then add three fakes the family might fall for.',
   },
   {
-    id: 'catchphrase',
+    id: 'dog-pet',
     type: 'mc',
     prep: 'pick',
-    prompt: 'Which of these does Mom say the most?',
-    prepPrompt: 'Be honest. Which of these do you say the most?',
-    options: ['Did you eat?', 'Wear a jacket.', 'When I was your age…', 'Call me when you get there.'],
-  },
-  {
-    id: 'did-you-eat',
-    type: 'number',
-    unit: 'times',
-    prompt: 'On a normal visit, how many times a day does Mom ask if you have eaten?',
-    prepPrompt: 'On a normal visit, how many times a day do you ask us if we have eaten?',
-  },
-  {
-    id: 'favourites',
-    type: 'rank',
-    prompt: "Rank the family from Mom's favourite to least favourite.",
-    prepPrompt: 'Rank the family from your favourite to your least favourite. No ties. We can take it.',
-    items: ['Kid one', 'Kid two', 'Kid three', 'Dad'],
-    top: 'Favourite',
-    bottom: 'Least favourite',
-  },
-  {
-    id: 'three-days',
-    type: 'short',
-    prompt: "Write the text Mom sends when you haven't called in three days.",
-  },
-  {
-    id: 'photo',
-    type: 'mc',
-    answer: 2,
     time: 30,
-    prompt: 'Three of these photos of Mom are AI fakes. Which one is real?',
-    options: [
-      { image: photo('Photo 1', '#0E6E6B') },
-      { image: photo('Photo 2', '#B8741A') },
-      { image: photo('Photo 3', '#2F2A85') },
-      { image: photo('Photo 4', '#7A1F5C') },
-    ],
+    prompt: 'Which one does Santhi adopt?',
+    prepPrompt: 'Which one do you adopt?',
+    prepHint: 'You can only take one home.',
+    // Ozzy, Fudge, Harper and Simon the cat, all from the SPCA. Shown in this order, so Simon is last.
+    keepOrder: true,
+    options: ['pet1', 'pet2', 'pet3', 'pet4'].map((name) => ({ image: photo(name) })),
   },
+  {
+    id: 'shabu',
+    type: 'short',
+    image: photo('shabu'),
+    prompt: 'What is Shabu thinking, either right now or in the photo?',
+  },
+  whereAmI(
+    'race',
+    'Santhi is going on The Amazing Race and needs a partner. Where are you on her list?',
+    'You are going on The Amazing Race and you need a partner. Who do you pick?',
+    'Rank everyone from your first pick to your last. They are each guessing where you will put them, so be ready to defend it.'
+  ),
+  realOrFake('photo-2', 2, ['h2r', 'm7c'], 0),
   {
     id: 'unread',
     type: 'number',
     unit: 'messages',
-    prompt: "How many unread messages are sitting on Mom's phone right now?",
-    prepPrompt: 'Go and check. How many unread messages are on your phone right now?',
-    prepHint: 'Texts, WhatsApp, email, all of it.',
+    prompt: "How many unread messages are sitting on Santhi's phone right now (including Chelluri Groupchat)?",
+    prepPrompt: 'How many unread messages are on your phone right now (including Chelluri Groupchat)?',
+    prepHint: 'Go and check. Texts, WhatsApp, email, all of it.',
   },
   {
-    id: 'superpower',
+    id: 'wordle',
     type: 'mc',
-    prep: 'pick',
-    prompt: "Which one is Mom's real superpower?",
-    prepPrompt: 'Which one of these is your real superpower?',
-    options: [
-      'Finding a lost thing in four seconds',
-      'Hearing a lie over the phone',
-      'Making dinner appear for surprise guests',
-      'Guilt, delivered in complete silence',
-    ],
+    prep: 'write',
+    prompt: "Which is Santhi's starting word in Wordle?",
+    prepPrompt: "What's your starting word in Wordle?",
+    prepHint: 'Then add three fakes the family might fall for.',
   },
   {
-    id: 'chores',
-    type: 'rank',
-    prompt: 'Rank these chores from the one Mom minds least to the one she cannot stand.',
-    prepPrompt: 'Rank these chores from the one you mind least to the one you cannot stand.',
-    items: ['Laundry', 'Dishes', 'Vacuuming', 'Cooking dinner', 'Grocery shopping'],
-    top: 'Minds least',
-    bottom: 'Cannot stand',
-  },
-  {
-    id: 'its-fine',
+    id: 'arrested',
     type: 'short',
-    prompt: 'What is Mom actually thinking when she says "It\'s fine"?',
+    prompt: 'Breaking news: Santhi has been arrested. What for?',
   },
+  {
+    id: 'two-truths',
+    type: 'mc',
+    prep: 'lie',
+    time: 30,
+    prompt: "Two truths and a lie. Which one is Santhi's lie?",
+    prepPrompt: 'What are two true things about you that we might not know, and one lie?',
+    prepHint: 'The family has to spot the lie, so surprising truths and a believable lie work best.',
+  },
+  whereAmI(
+    'wild',
+    'Santhi is stuck in the wilderness and can have one of you with her. Where are you on her list?',
+    'You are stuck in the wilderness and you can have one of us with you. Who do you pick?',
+    'Rank everyone from the person you most want out there with you to the last. They are each guessing where you will put them.'
+  ),
   {
     id: 'free-trip',
     type: 'mc',
     prep: 'write',
-    prompt: 'Mom wins a free trip and has to leave tomorrow. Where does she go?',
+    prompt: 'Santhi wins a free trip and has to leave tomorrow. Where does she go?',
     prepPrompt: 'You win a free trip and have to leave tomorrow. Where do you go?',
     prepHint: 'Then add three fakes the family might fall for.',
   },
+  realOrFake('photo-3', 3, ['q3n', 'd5x'], 1),
+  // Any questions Santhi writes herself are played here, just before the last one.
   {
-    id: 'first-phone',
-    type: 'number',
-    format: 'year',
-    prompt: 'What year did Mom get her first cell phone?',
-    prepPrompt: 'What year did you get your first cell phone?',
-    prepHint: 'Your best guess is fine.',
-  },
-  {
-    id: 'when-i-was',
+    id: 'first-law',
     type: 'short',
-    prompt: 'Finish Mom\'s sentence: "When I was your age…"',
-  },
-  {
-    id: 'restaurant',
-    type: 'short',
-    prompt: "Mom's cooking is getting its own restaurant. Name it.",
+    prompt: 'Santhi is put in charge of the country. What is her first law?',
   },
 ];
