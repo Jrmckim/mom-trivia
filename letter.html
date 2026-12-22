@@ -45,21 +45,13 @@
       .fold-1 { top: calc(11in / 3); }
       .fold-2 { top: calc(22in / 3); }
 
-      .sheet .wordmark { font-size: 0.68in; margin-bottom: 0.12in; }
-      .lead { font-family: var(--display); font-size: 0.34in; line-height: 1.1; color: var(--pen); }
+      .hello { margin: 0 0 0.08in; font-family: var(--display); font-weight: 400; font-size: 0.62in; line-height: 1; color: var(--pen); }
 
-      .scan { display: grid; grid-template-columns: 2.15in 1fr; align-items: center; gap: 0.55in; }
+      .scan { display: grid; grid-template-columns: 2.15in 1fr; align-items: center; gap: 0.5in; }
       .scan .qr { width: 2.15in; font-size: 0.16in; box-shadow: 0.07in 0.07in 0 rgb(43 38 34 / 0.16); transform: rotate(-2deg); }
-      .steps-title { font-family: var(--display); font-size: 0.36in; line-height: 1.05; color: var(--pencil); margin-bottom: 0.1in; }
-      .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 0.13in; }
-      .steps li { counter-increment: step; display: grid; grid-template-columns: 0.34in 1fr; gap: 0.12in; align-items: start; }
-      .steps li::before {
-        content: counter(step);
-        display: grid; place-items: center;
-        width: 0.34in; height: 0.34in; border-radius: 50%;
-        background: var(--pen); color: var(--card);
-        font-family: var(--display); font-size: 0.24in; line-height: 1;
-      }
+      .show { display: grid; gap: 0.1in; justify-items: start; }
+      .welcome { font-family: var(--display); font-size: 0.34in; line-height: 1; color: var(--pencil); }
+      .sheet .wordmark { font-size: 0.78in; margin: 0 0 0.14in; }
 
       .sign { display: flex; align-items: flex-end; gap: 0.18in; margin-top: 0.1in; font-family: var(--display); font-size: 0.42in; line-height: 1; }
       .sign svg { width: 0.36in; height: auto; flex: none; transform: rotate(8deg) translateY(-0.04in); }
@@ -89,7 +81,7 @@
       // leaves this browser. Every line of the letter can be clicked and reworded before printing;
       // the wording is remembered on this computer only.
       const LIVE = 'https://jrmckim.github.io/mom-trivia/';
-      const SAVE = 'mt:letter:v1';
+      const SAVE = 'mt:letter:v2';
       const params = new URLSearchParams(location.search);
       const root = document.getElementById('letter');
       const key = params.get('mom');
@@ -116,34 +108,29 @@
             <span class="fold fold-2"></span>
 
             <section class="panel panel-open" data-part="open">
-              <h1 class="wordmark" contenteditable="true" data-k="title">Merry Christmas, Mom</h1>
-              <p class="lead" contenteditable="true" data-k="lead">This year we did not buy your present. We made it.</p>
-              <p contenteditable="true" data-k="open1">It is a game show. The subject is you, and every person in this room is a contestant. Tonight we find out, with points and a scoreboard, who in this family knows you best.</p>
-              <p contenteditable="true" data-k="open2">There is one problem. Only you have the answers.</p>
+              <h1 class="hello" contenteditable="true" data-k="title">Merry Christmas Mom!</h1>
+              <p contenteditable="true" data-k="open1">You always say that you “want an experience” as a gift. It's always difficult to know what that means, but this year I wanted to give you an experience I don't think you've had before.</p>
+              <p contenteditable="true" data-k="open2">I built a special, custom gameshow just for you.</p>
             </section>
 
             <section class="panel" data-part="scan">
               <div class="scan">
                 <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code that opens your gift"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#2b2622"/></svg></div>
-                <div>
-                  <p class="steps-title" contenteditable="true" data-k="stepsTitle">Before the show can start</p>
-                  <ol class="steps">
-                    <li><span contenteditable="true" data-k="step1">Point your phone camera at this square and tap the link that appears.</span></li>
-                    <li><span contenteditable="true" data-k="step2">Answer the questions it asks you. There are only a few. Be honest, take your time, and do not let anyone peek.</span></li>
-                    <li><span contenteditable="true" data-k="step3">Tell us when you are done, then come and take the best seat in the room.</span></li>
-                  </ol>
+                <div class="show">
+                  <p class="welcome" contenteditable="true" data-k="welcome">Welcome to</p>
+                  <p class="wordmark" contenteditable="true" data-k="show">Santhi Trivia</p>
+                  <p contenteditable="true" data-k="scan1">It is a jackbox/kahoot style gameshow that will test who knows you the best. To start, scan this QR code with your phone and answer a couple questions. It will take ~10 mins. You can add your own questions too.</p>
                 </div>
               </div>
             </section>
 
             <section class="panel panel-close" data-part="close">
-              <p contenteditable="true" data-k="close1">After that, the show is yours. You start it from your phone, you move it along, and whenever it comes down to a judgment call, the call is yours.</p>
-              <p contenteditable="true" data-k="close2">You have always known everything about each of us. Tonight we get to show you that we were paying attention too.</p>
+              <p contenteditable="true" data-k="close1">After that, we will pull it up on the TV, and you will be the Gamemaster. It will take ~20 mins to play.</p>
               <p class="sign">
-                <span contenteditable="true" data-k="sign">With all our love,</span>
-                <svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 33C8 24 3 17 4 10.5 5 5 10.500 2.500 15 4.500c2.300 1 4 3 5 5.500 1-2.500 2.700-4.500 5-5.500 4.500-2 10 .5 11 6C37 17 32 24 20 33Z" fill="none" stroke="#b23a26" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/></svg>
+                <span contenteditable="true" data-k="sign">Love you,</span>
+                <svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 33C8 24 3 17 4 10.5 5 5 10.5 2.5 15 4.5c2.3 1 4 3 5 5.5 1-2.5 2.700-4.500 5-5.500 4.500-2 10 .5 11 6C37 17 32 24 20 33Z" fill="none" stroke="#b23a26" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
               </p>
-              <p class="sign-room"><span class="screen-only">Room for everyone to sign by hand. This line does not print.</span></p>
+              <p class="sign-room"><span class="screen-only">Room to sign by hand. This line does not print.</span></p>
             </section>
           </article>`;
 

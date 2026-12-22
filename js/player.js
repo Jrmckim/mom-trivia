@@ -37,7 +37,21 @@ export function Player({ store, code, seat }) {
     if (players.some((p) => p.id === me.id)) return;
     if (Date.now() - rejoining.current < 4000) return;
     rejoining.current = Date.now();
-    store.join(code, me).catch(() => {});
+    // The database refuses a player who was removed from the TV. Then this phone starts again.
+    store
+      .join(code, me)
+      .then((ok) => {
+        if (ok !== false) return;
+        try {
+          localStorage.removeItem(`mt:me:${slot}`);
+          localStorage.removeItem(`mt:sent:${slot}`);
+        } catch {
+          /* nothing was saved */
+        }
+        setMe(null);
+        setSent({});
+      })
+      .catch(() => {});
   }, [me, loaded, players]);
 
   if (!loaded) return html`<${Notice} title="Finding the game">One moment.<//>`;

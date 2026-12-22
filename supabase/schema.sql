@@ -16,8 +16,10 @@ create table if not exists public.mt_secrets (
   code      text primary key references public.mt_games(code) on delete cascade,
   host_key  text  not null,
   mom_key   text  not null,
-  prep      jsonb not null default '{}'::jsonb
+  prep      jsonb not null default '{}'::jsonb,
+  removed   jsonb not null default '[]'::jsonb  -- ids of players removed from the TV; they stay out until a reset
 );
+alter table public.mt_secrets add column if not exists removed jsonb not null default '[]'::jsonb;
 
 create table if not exists public.mt_players (
   game   text   not null references public.mt_games(code) on delete cascade,
@@ -98,6 +100,7 @@ language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select 1 from public.mt_games where code = p_code) then return false; end if;
   if p_id = 'mom' or length(p_id) > 64 or length(trim(p_name)) = 0 then return false; end if;
+  if exists (select 1 from public.mt_secrets where code = p_code and removed ? p_id) then return false; end if;
   if (select count(*) from public.mt_players where game = p_code) >= 40
      and not exists (select 1 from public.mt_players where game = p_code and id = p_id) then return false; end if;
   insert into public.mt_players (game, id, name, emoji, photo)
@@ -143,6 +146,8 @@ language plpgsql security definer set search_path = '' as $$
 begin
   if public.mt_role(p_code, p_key) is distinct from 'host' then return false; end if;
   delete from public.mt_players where game = p_code and id = p_pid;
+  update public.mt_secrets set removed = removed || to_jsonb(p_pid)
+  where code = p_code and not removed ? p_pid and jsonb_array_length(removed) < 200;
   return true;
 end $$;
 
@@ -153,6 +158,7 @@ begin
   delete from public.mt_answers where game = p_code;
   delete from public.mt_players where game = p_code;
   update public.mt_games set state = '{"phase":"lobby"}'::jsonb, updated = public.mt_now() where code = p_code;
+  update public.mt_secrets set removed = '[]'::jsonb where code = p_code;
   if p_wipe_prep then update public.mt_secrets set prep = '{}'::jsonb where code = p_code; end if;
   return true;
 end $$;
